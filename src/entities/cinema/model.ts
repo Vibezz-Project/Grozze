@@ -203,6 +203,39 @@ export function locationOptions(
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 }
 
+/** "São Paulo" → "SP"; also accepts the abbreviation itself. */
+function stateUf(name: string | undefined): string {
+  const wanted = normalize(name);
+  if (!wanted) return '';
+  return (
+    Object.keys(STATE_NAMES).find(
+      (uf) => normalize(uf) === wanted || normalize(STATE_NAMES[uf]) === wanted
+    ) ?? ''
+  );
+}
+
+/**
+ * The city the site opens on, from the visitor's approximate place (IP):
+ * their own municipality when the catalog has cinemas there; otherwise the
+ * capital of their state, when the state has cinemas and its capital is one
+ * of them; otherwise `null` (no city, as before). Names come back spelled as
+ * the catalog spells them.
+ */
+export function startingCity(place: {
+  city?: string;
+  region?: string;
+}): { city: string; uf: string } | null {
+  const uf = stateUf(place.region);
+  const cities = locationOptions().find((o) => o.uf === uf)?.cities;
+  if (!cities?.length) return null;
+  const find = (name: string | undefined) =>
+    cities.find((city) => normalize(city) === normalize(name));
+  const own = place.city && find(place.city);
+  if (own) return { city: own, uf };
+  const capital = find(STATE_CAPITALS[uf]);
+  return capital ? { city: capital, uf } : null;
+}
+
 /** The cinema closest to `coords` (null when none has coordinates). */
 export function nearestCinema(coords: {
   lat: number;

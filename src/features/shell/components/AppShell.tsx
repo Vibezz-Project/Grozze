@@ -9,6 +9,7 @@ import { BottomNav } from './BottomNav';
 import { CookieBanner } from './CookieBanner';
 import { DialogRoot } from './DialogRoot';
 import { SessionBootstrap } from './SessionBootstrap';
+import { AutoLocation } from './AutoLocation';
 import { Toast } from './Toast';
 
 /**
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <QueryProvider>
       <ClientOnly>
         <SessionBootstrap />
+        <AutoLocation />
       </ClientOnly>
       <ClientOnly>
         <Header />

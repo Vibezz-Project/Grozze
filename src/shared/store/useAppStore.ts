@@ -151,6 +151,12 @@ interface AppState extends PersistedState {
     coords: { lat: number; lng: number },
     place: Place | null
   ) => void;
+  /**
+   * City picked for the visitor when the site opens (see `AutoLocation`):
+   * silent (no toast, open dialogs stay) and only while no city is set, so
+   * a choice the user makes meanwhile wins.
+   */
+  setLocationAuto: (place: Place) => void;
   markLocationAsked: () => void;
 
   /** Overrides loaded from the API (see `useMovieOverridesQuery`). */
@@ -385,6 +391,13 @@ export const useAppStore = create<AppState>()(
             'Localização usada para mostrar os cinemas perto de você.'
           );
         },
+
+        setLocationAuto: ({ city, uf }) =>
+          set((state) =>
+            state.location.city || state.location.coords
+              ? {}
+              : { location: { label: city, city, uf, mode: 'manual' } }
+          ),
 
         markLocationAsked: () => set({ locationAsked: true }),
 
