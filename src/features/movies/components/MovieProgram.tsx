@@ -2,7 +2,12 @@
 
 import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
-import { cinema, hasLocation, inLocation } from '@/entities/cinema';
+import {
+  capitalLocation,
+  cinema,
+  hasLocation,
+  inLocation,
+} from '@/entities/cinema';
 import { normalize } from '@/shared/lib/text';
 import { locationLabel } from '@/shared/lib/location';
 import type { LocationState } from '@/shared/lib/types';
@@ -573,14 +578,33 @@ function FiltersSidebar({
  * Where the sessions are from. The city is the one picked in the header
  * (no state/city selects here); the button opens the same location dialog.
  */
-function ProgramLocation() {
+function ProgramLocation({
+  capital = null,
+}: {
+  /** Set when the user's city has no sessions and the capital's are shown. */
+  capital?: LocationState | null;
+}) {
   const location = useAppStore((s) => s.location);
   const openDialog = useAppStore((s) => s.openDialog);
-  const place =
-    location.mode === 'geolocation' ? 'Perto de você' : locationLabel(location);
+  const own =
+    location.mode === 'geolocation' && !location.city
+      ? 'perto de você'
+      : locationLabel(location);
+  const place = capital
+    ? locationLabel(capital)
+    : location.mode === 'geolocation'
+      ? 'Perto de você'
+      : locationLabel(location);
 
   return (
     <div className="flex items-center gap-x-3 gap-y-1 flex-wrap mb-5 text-[13px]">
+      {capital && (
+        <p className="basis-full m-0 mb-1 text-muted">
+          Ainda não há sessões deste filme{' '}
+          {own.startsWith('perto') ? own : `em ${own}`}. Mostrando as sessões da
+          capital do estado.
+        </p>
+      )}
       {place && (
         <span className="inline-flex items-center gap-1.5 font-semibold text-[#dce3dc]">
           <Icon name="pin" className="w-4 h-4 text-lime" />
@@ -605,15 +629,26 @@ export function MovieProgram({
   const showtimes = useMovieShowtimesQuery(m.id);
   const [state, setFilter] = useState<SessionFilterState>(defaultFilmState);
   const [mobileOpen, setMobileOpen] = useState(false);
-  // The API is nationwide: keep only open sessions in cinemas near the user
-  const rows = useMemo(
-    () =>
-      openShowtimes(showtimes.data).filter((showtime) => {
+  // The API is nationwide: keep only open sessions in cinemas near the user.
+  // No sessions there → the state capital's; none there either → empty.
+  // The capital is only shown here: the city saved in the header stays.
+  const { rows, capital } = useMemo(() => {
+    const open = openShowtimes(showtimes.data);
+    const near = (place: LocationState) =>
+      open.filter((showtime) => {
         const theater = cinema(showtime.theater);
-        return !!theater && inLocation(theater, location);
-      }),
-    [showtimes.data, location]
-  );
+        return !!theater && inLocation(theater, place);
+      });
+    const local = near(location);
+    if (local.length || !hasLocation(location)) {
+      return { rows: local, capital: null };
+    }
+    const fallback = capitalLocation(location);
+    const inCapital = fallback ? near(fallback) : [];
+    return inCapital.length
+      ? { rows: inCapital, capital: fallback }
+      : { rows: local, capital: null };
+  }, [showtimes.data, location]);
   const dates = useMemo(() => movieDates(rows), [rows]);
   // Until a date is picked (or if it's gone after a refetch), use the first
   const filter = dates.includes(state.date)
@@ -638,7 +673,7 @@ export function MovieProgram({
     setFilterLocation(locationKey);
     setFilter(defaultFilmState());
   }
-  const picker = <ProgramLocation />;
+  const picker = <ProgramLocation capital={capital} />;
 
   // Nothing to book anywhere and no premiere to announce: hide the program
   if (

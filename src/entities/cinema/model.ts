@@ -90,6 +90,54 @@ export function inLocation(c: Cinema, location: LocationState): boolean {
   );
 }
 
+/** Capital of each state, used when the user's own city has no sessions. */
+const STATE_CAPITALS: Record<string, string> = {
+  AC: 'Rio Branco',
+  AL: 'Maceió',
+  AM: 'Manaus',
+  AP: 'Macapá',
+  BA: 'Salvador',
+  CE: 'Fortaleza',
+  DF: 'Brasília',
+  ES: 'Vitória',
+  GO: 'Goiânia',
+  MA: 'São Luís',
+  MG: 'Belo Horizonte',
+  MS: 'Campo Grande',
+  MT: 'Cuiabá',
+  PA: 'Belém',
+  PB: 'João Pessoa',
+  PE: 'Recife',
+  PI: 'Teresina',
+  PR: 'Curitiba',
+  RJ: 'Rio de Janeiro',
+  RN: 'Natal',
+  RO: 'Porto Velho',
+  RR: 'Boa Vista',
+  RS: 'Porto Alegre',
+  SC: 'Florianópolis',
+  SE: 'Aracaju',
+  SP: 'São Paulo',
+  TO: 'Palmas',
+};
+
+/**
+ * The capital of the user's state, as a location to fall back on; `null`
+ * when the state is unknown or the user is already in its capital.
+ */
+export function capitalLocation(location: LocationState): LocationState | null {
+  const uf = (location.uf || '').toUpperCase();
+  const city = STATE_CAPITALS[uf];
+  if (!city) return null;
+  if (
+    location.mode === 'manual' &&
+    normalize(location.city) === normalize(city)
+  ) {
+    return null;
+  }
+  return { label: city, city, uf, mode: 'manual' };
+}
+
 /** Full state names, shown instead of the abbreviations the catalog uses. */
 const STATE_NAMES: Record<string, string> = {
   AC: 'Acre',
