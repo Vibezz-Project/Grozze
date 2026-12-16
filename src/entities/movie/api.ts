@@ -15,12 +15,7 @@ import {
   type ApiShowtimesResponse,
   type ApiTopWeekResponse,
 } from '@/shared/api';
-import {
-  type Cinema,
-  getCinemas,
-  inLocation,
-  toCinema,
-} from '@/entities/cinema';
+import { type Cinema, toCinema } from '@/entities/cinema';
 
 /** File names are relative to the image host; full URLs pass through. */
 export function catalogImage(file: string | null | undefined): string {
@@ -353,84 +348,18 @@ export interface StartingSession {
   lang: string;
 }
 
-/** Movies with upcoming sessions in one city (see `getCityProgram`). */
+/**
+ * Movies with upcoming sessions in one city, as the Grozze API's
+ * `/catalog/city-program` returns it (built there, one city at a time).
+ */
 export interface CityProgram {
   /** Movie id → number of upcoming sessions in the city. */
   movies: Record<string, number>;
   /** Cinemas of the catalog in the city. */
   cinemas: number;
   /**
-   * Today's sessions starting within `STARTING_WINDOW_MINUTES`, by time. The
-   * result is cached for minutes, so the screen trims it to the next hour.
+   * Today's sessions starting within the next two hours, by time (the API
+   * trims them at request time; the screen shows the next hour).
    */
   starting: StartingSession[];
-}
-
-/** "Começando agora" shows the next hour; two keep a cached result useful. */
-const STARTING_WINDOW_MINUTES = 120;
-
-/** "20:50" → minutes since midnight. */
-const minutesOf = (time: string) =>
-  Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
-
-/** Cinema programs fetched at once (SP has ~70 cinemas). */
-const CITY_PROGRAM_CONCURRENCY = 24;
-
-/**
- * Which movies play in a city. The catalog has no city filter (the movie
- * list is nationwide and each movie's showtimes are several MB), so this
- * reads the program of every cinema in the city: small responses, cached
- * for five minutes like the rest of the catalog. Server only.
- */
-export async function getCityProgram(
-  uf: string,
-  city: string
-): Promise<CityProgram> {
-  const place = { label: city, mode: 'manual' as const, city, uf };
-  const cinemas = (await getCinemas()).filter((c) => inLocation(c, place));
-  const { date: today, hour, minute } = nowInSaoPaulo();
-  const now = `${hour}:${minute}`;
-  const movies: Record<string, number> = {};
-  const starting: StartingSession[] = [];
-  const nowMinutes = minutesOf(now);
-  // A pool: each worker takes the next cinema as soon as it's done, so one
-  // slow response doesn't hold a whole batch
-  let next = 0;
-  const worker = async () => {
-    while (next < cinemas.length) {
-      const c = cinemas[next++];
-      // One cinema failing doesn't hide the rest of the city
-      const program = await getCinemaShowtimes(c.id).catch(() => null);
-      const titles = new Map(program?.movies.map((m) => [m.id, m.t]));
-      for (const row of program?.rows ?? []) {
-        if (row.date < today || (row.date === today && row.time < now)) {
-          continue;
-        }
-        movies[row.movie] = (movies[row.movie] ?? 0) + 1;
-        if (
-          row.date === today &&
-          minutesOf(row.time) - nowMinutes <= STARTING_WINDOW_MINUTES
-        ) {
-          starting.push({
-            id: row.id,
-            movie: row.movie,
-            title: titles.get(row.movie) || '',
-            cinema: c.name,
-            time: row.time,
-            room: row.room,
-            tech: row.tech,
-            lang: row.lang,
-          });
-        }
-      }
-    }
-  };
-  await Promise.all(
-    Array.from(
-      { length: Math.min(CITY_PROGRAM_CONCURRENCY, cinemas.length) },
-      worker
-    )
-  );
-  starting.sort((a, b) => a.time.localeCompare(b.time));
-  return { movies, cinemas: cinemas.length, starting };
 }

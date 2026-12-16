@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { CATALOG_CACHE_SECONDS } from '@/shared/api';
+import { CATALOG_CACHE_SECONDS, catalogGet } from '@/shared/api';
 import { useAppStore } from '@/shared/store';
 import { nowInSaoPaulo } from '@/shared/lib/date';
 import type { CityProgram, StartingSession } from './api';
@@ -65,10 +65,11 @@ const fetchCityProgram = async (
   uf: string,
   city: string
 ): Promise<CityProgram> => {
+  // Built and kept up to date by the Grozze API (one city at a time, every
+  // hour), so it answers at once instead of reading each cinema here
   const params = new URLSearchParams({ uf, city });
-  const res = await fetch(`/api/city-program/?${params}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const program: CityProgram = await res.json();
+  const program = await catalogGet<CityProgram>(`/city-program?${params}`);
+  if (!program) throw new Error('Programação da cidade indisponível.');
   // Only the user's city (the nearby-cities dialog loads others)
   const { location } = useAppStore.getState();
   if (location.uf === uf && location.city === city) save(uf, city, program);
@@ -90,7 +91,7 @@ function cityProgramBase(uf: string, city: string) {
   };
 }
 
-/** Query for one city's movies (see `/api/city-program`), as a Set of ids. */
+/** Query for one city's movies (see the API's `/catalog/city-program`), as a Set of ids. */
 export function cityProgramQuery(uf: string, city: string) {
   return { ...cityProgramBase(uf, city), select: catalogMovieIds };
 }
