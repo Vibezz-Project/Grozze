@@ -1,22 +1,52 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useAppStore } from '@/shared/store';
 import { CatalogGate } from '@/entities/catalog';
+import { FilmLoader } from '@/shared/ui';
 import { DialogShell } from './DialogShell';
-import { AuthDialog } from '@/features/auth';
-import { SessionDialog, TrailerDialog } from '@/features/movies';
-import { PricesDialog } from '@/features/cinemas';
-import { AccountHubDialog } from '@/features/account';
-import {
-  LocationDialog,
-  ConsentDialog,
-  MenuDialog,
-  NearbyCitiesDialog,
-  NowDialog,
-  SearchDialog,
-} from '../dialogs';
+
+/*
+ * Each dialog's code (forms, validation, players) loads when it is first
+ * opened, so none of it weighs on the page's first load. `preloadDialogs`
+ * fetches them all once the page is idle, so later they open instantly.
+ */
+const loading = () => <FilmLoader label="Carregando…" compact />;
+const loaders = {
+  auth: () => import('@/features/auth').then((m) => m.AuthDialog),
+  session: () => import('@/features/movies').then((m) => m.SessionDialog),
+  trailer: () => import('@/features/movies').then((m) => m.TrailerDialog),
+  prices: () => import('@/features/cinemas').then((m) => m.PricesDialog),
+  accountHub: () =>
+    import('@/features/account').then((m) => m.AccountHubDialog),
+  location: () => import('../dialogs').then((m) => m.LocationDialog),
+  consent: () => import('../dialogs').then((m) => m.ConsentDialog),
+  menu: () => import('../dialogs').then((m) => m.MenuDialog),
+  nearby: () => import('../dialogs').then((m) => m.NearbyCitiesDialog),
+  now: () => import('../dialogs').then((m) => m.NowDialog),
+  search: () => import('../dialogs').then((m) => m.SearchDialog),
+};
+const AuthDialog = dynamic(loaders.auth, { loading });
+const SessionDialog = dynamic(loaders.session, { loading });
+const TrailerDialog = dynamic(loaders.trailer, { loading });
+const PricesDialog = dynamic(loaders.prices, { loading });
+const AccountHubDialog = dynamic(loaders.accountHub, { loading });
+const LocationDialog = dynamic(loaders.location, { loading });
+const ConsentDialog = dynamic(loaders.consent, { loading });
+const MenuDialog = dynamic(loaders.menu, { loading });
+const NearbyCitiesDialog = dynamic(loaders.nearby, { loading });
+const NowDialog = dynamic(loaders.now, { loading });
+const SearchDialog = dynamic(loaders.search, { loading });
+
+/** Time after load before the dialogs' code is fetched in the background. */
+const PRELOAD_DELAY_MS = 4000;
+
+/** Fetches every dialog's code while the browser is idle (errors are ignored). */
+function preloadDialogs() {
+  for (const load of Object.values(loaders)) load().catch(() => null);
+}
 
 /** Accessible name of each dialog, keyed by dialog id. */
 const LABELS: Record<string, string> = {
@@ -43,6 +73,15 @@ export function DialogRoot() {
   const dialog = useAppStore((s) => s.dialog);
   const closeDialog = useAppStore((s) => s.closeDialog);
   const pathname = usePathname();
+
+  // After the page has settled, so it never competes with the first load
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if ('requestIdleCallback' in window) requestIdleCallback(preloadDialogs);
+      else preloadDialogs();
+    }, PRELOAD_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   // The dialog on screen: the open one, or the one just closed while its
   // exit animation plays (however it was closed: button, Escape, a store

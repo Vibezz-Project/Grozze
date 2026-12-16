@@ -9,6 +9,13 @@ import { HeroBackdrop, Icon } from '@/shared/ui';
 
 export function HomeHero({ list }: { list: Movie[] }) {
   const [index, setIndex] = useState(0);
+  // The first slide shows at once (it's the page's main image: a fade would
+  // only delay it); slides after it cross-fade in
+  const [advanced, setAdvanced] = useState(false);
+  const goTo = (next: (i: number) => number) => {
+    setAdvanced(true);
+    setIndex(next);
+  };
   const [paused, setPaused] = useState(false);
   const [hovering, setHovering] = useState(false);
   const dialogOpen = useAppStore((s) => !!s.dialog);
@@ -31,6 +38,7 @@ export function HomeHero({ list }: { list: Movie[] }) {
     if (paused || hovering || dialogOpen || list.length < 2) return;
     const timer = setInterval(() => {
       if (document.hidden) return;
+      setAdvanced(true);
       setIndex((i) => (i + 1) % list.length);
     }, 7500);
     return () => clearInterval(timer);
@@ -69,7 +77,7 @@ export function HomeHero({ list }: { list: Movie[] }) {
         src={heroBanner(film)}
         fallbackColor={film.colors?.[0]}
         priority={current === 0}
-        animate
+        animate={advanced}
       />
       <div
         className="absolute inset-0 -z-10"
@@ -125,7 +133,7 @@ export function HomeHero({ list }: { list: Movie[] }) {
               className="w-8 h-8 max-sm:w-11 max-sm:h-11 border-0 rounded-full bg-none p-0 inline-grid place-items-center"
               aria-current={slideIndex === current}
               aria-label={`Destacar ${slide.t}`}
-              onClick={() => setIndex(slideIndex)}
+              onClick={() => goTo(() => slideIndex)}
             >
               <span
                 className={`w-2.5 h-2.5 rounded-full transition-[width,background-color] duration-500 ${slideIndex === current ? 'w-6 bg-lime' : 'bg-[#515b53]'}`}

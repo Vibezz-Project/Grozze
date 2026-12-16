@@ -69,11 +69,37 @@ export function movie(
   return withOverride(base, overrides?.movies?.[String(id)]);
 }
 
+/** Key for "no CMS edits", so movies without them are cached too. */
+const NO_OVERRIDE: MovieOverride = Object.freeze({});
+
+/**
+ * Merged movies, per catalog movie and per edit object. The same pair gives
+ * back the same object, so lists that re-render with unchanged data keep
+ * their cards as they are (`MovieCard` is memoized) instead of redrawing
+ * every card whenever any query finishes. New catalog data or new CMS edits
+ * are new objects, so they never hit a stale entry.
+ */
+const mergedMovies = new WeakMap<Movie, WeakMap<MovieOverride, Movie>>();
+
 /**
  * A catalog movie with its CMS edits applied (pure: also used on the
- * server, for page metadata).
+ * server, for page metadata). The result is frozen and cached: don't mutate it.
  */
-export function withOverride(base: Movie, override: MovieOverride = {}): Movie {
+export function withOverride(base: Movie, override?: MovieOverride): Movie {
+  const key = override ?? NO_OVERRIDE;
+  let byOverride = mergedMovies.get(base);
+  if (!byOverride) {
+    byOverride = new WeakMap();
+    mergedMovies.set(base, byOverride);
+  }
+  const cached = byOverride.get(key);
+  if (cached) return cached;
+  const result = Object.freeze(mergeOverride(base, key));
+  byOverride.set(key, result);
+  return result;
+}
+
+function mergeOverride(base: Movie, override: MovieOverride): Movie {
   const merged: Movie = { ...base };
   for (const field of OVERRIDE_STRING_FIELDS) {
     const value = override[field];

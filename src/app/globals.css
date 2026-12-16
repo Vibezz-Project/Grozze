@@ -328,18 +328,31 @@ html:has(body.has-overlay) {
 
 /* Skeleton placeholders: a soft light sweeping across */
 @keyframes skeleton-sweep {
+  from {
+    transform: translateX(-100%);
+  }
   to {
-    background-position-x: -200%;
+    transform: translateX(100%);
   }
 }
+/* The light is a pseudo-element moved with `transform`, which the browser
+   animates off the main thread (a moving background would repaint) */
 .skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.03) 25%,
-      rgba(255, 255, 255, 0.08) 50%,
-      rgba(255, 255, 255, 0.03) 75%
-    )
-    0 0 / 200% 100%;
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.05),
+    transparent
+  );
+  transform: translateX(-100%);
   animation: skeleton-sweep 1.4s ease-in-out infinite;
 }
 

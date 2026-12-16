@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <ClientOnly>
         <Header />
       </ClientOnly>
-      <main id="app">
+      <main id="app" className="min-h-svh">
         {/* Page changes: the old page leaves and the new one arrives (see
             `.page` in globals.css). Header and footer stay put. */}
         <ViewTransition default="page">{children}</ViewTransition>

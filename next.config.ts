@@ -10,7 +10,8 @@ const nextConfig: NextConfig = {
       protocol: 'https' as const,
       hostname,
     })),
-    qualities: [75],
+    // 60 for posters in lists (small, many per page), 75 for everything else
+    qualities: [60, 75],
     formats: ['image/webp'],
     // Catalog file names change with the image, so a long cache is safe
     minimumCacheTTL: 60 * 60 * 24 * 30,

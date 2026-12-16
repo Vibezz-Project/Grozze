@@ -1,13 +1,18 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { useAppStore } from '@/shared/store';
 import { movieHref, status, statusLabel, type Movie } from '@/entities/movie';
 import { MoviePoster } from './MoviePoster';
 import { HeartButton } from '@/shared/ui';
 
-export function MovieCard({
+/**
+ * Memoized: a list re-renders whenever one of the page's queries finishes,
+ * but a card only redraws when its own movie (same object for unchanged
+ * data, see `withOverride`), rank or scope change, or its store values do.
+ */
+export const MovieCard = memo(function MovieCard({
   m,
   rank,
   alwaysSave = false,
@@ -94,4 +99,4 @@ export function MovieCard({
       </p>
     </article>
   );
-}
+});

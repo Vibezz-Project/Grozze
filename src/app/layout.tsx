@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { preconnect } from 'react-dom';
+import { GROZZE_API_URL } from '@/shared/api';
 import './globals.css';
 import { AppShell } from '@/features/shell';
 import {
@@ -28,6 +30,11 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
+  // Every page reads the catalog from the API: open that connection while the
+  // HTML is still arriving (with credentials, as the API requests are made)
+  preconnect(new URL(GROZZE_API_URL).origin, {
+    crossOrigin: 'use-credentials',
+  });
   return (
     <html lang="pt-BR">
       <body className="bg-bg text-app-text">

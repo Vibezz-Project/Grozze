@@ -52,10 +52,15 @@ function knownLoggedOut(): boolean {
   }
 }
 
+/** The API answered 204: this browser has no session at all (a visitor). */
+class NoSessionError extends Error {}
+
 async function withNewToken(
-  request: Promise<GrozzeAuthResponse>
+  request: Promise<GrozzeAuthResponse | null>
 ): Promise<GrozzeUser> {
-  const { accessToken: token, user } = await request;
+  const response = await request;
+  if (!response) throw new NoSessionError('Sem sessão.');
+  const { accessToken: token, user } = response;
   accessToken = token;
   rememberNoSession(false);
   return user;
@@ -71,7 +76,10 @@ let refreshing: Promise<GrozzeUser> | null = null;
 /** Renews the session from the refresh cookie; rejects when there is none. */
 function refresh(): Promise<GrozzeUser> {
   refreshing ??= withNewToken(
-    grozzeRequest<GrozzeAuthResponse>('/auth/refresh', { method: 'POST' })
+    // 204 (no cookie at all) instead of 401: see NoSessionError
+    grozzeRequest<GrozzeAuthResponse | null>('/auth/refresh', {
+      method: 'POST',
+    })
   )
     .catch((err) => {
       accessToken = null;
@@ -133,6 +141,10 @@ export const grozzeAuth = {
       try {
         return await refresh();
       } catch (err) {
+        if (err instanceof NoSessionError) {
+          rememberNoSession(true);
+          return null;
+        }
         if (!(err instanceof GrozzeApiError) || err.status !== 401) throw err;
         // A 401 may be another tab renewing the same session; its new
         // cookie lands by the second try. Two refusals: really logged out.

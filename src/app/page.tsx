@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PrefetchHomeBanners } from '@/entities/banner';
 import { CatalogGate } from '@/entities/catalog';
 import { ClientOnly, JsonLd } from '@/shared/ui';
 import { HomeApp } from '@/features/home';
@@ -50,6 +51,7 @@ export default function Page() {
     <>
       <JsonLd data={siteJsonLd} />
       <ClientOnly>
+        <PrefetchHomeBanners />
         <CatalogGate>
           <HomeApp />
         </CatalogGate>

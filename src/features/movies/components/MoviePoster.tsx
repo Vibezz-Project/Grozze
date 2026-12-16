@@ -38,6 +38,8 @@ export function MoviePoster({
           alt={`Pôster de ${m.t}`}
           fill
           sizes="(max-width: 640px) 45vw, 220px"
+          // Many per page and small: a lighter file looks the same here
+          quality={60}
           draggable={false}
           // Inside a movie card, a slow, slight zoom on hover
           className="object-cover z-[1] transition-transform duration-700 group-hover/card:scale-[1.04] motion-reduce:transition-none"
