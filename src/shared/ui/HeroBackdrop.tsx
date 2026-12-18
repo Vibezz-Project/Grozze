@@ -7,7 +7,9 @@ import { RemoteImage } from './RemoteImage';
  * the width of the page container (the same column as the text), centered,
  * with `object-cover` centered. Cover keeps the image's own proportions: it
  * never stretches or squashes it, it only crops the edges that don't fit.
- * Outside the container the hero shows its tinted gradient.
+ * Outside the container, a blurred, darker copy of the same banner fills the
+ * sides, and the banner's own edges fade into it: no hard cut on either side.
+ * Both use the same file (same `sizes`), so it is downloaded once.
  *
  * Without a banner the hero shows only its tinted gradient (no poster).
  * The file is used as the API sends it: if a banner looks distorted or
@@ -36,18 +38,31 @@ export function HeroBackdrop({
       }}
     >
       {src && (
-        <div className="relative h-full mx-auto w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)]">
+        <>
+          {/* The sides: the same banner, blurred and dimmed, edge to edge */}
           <RemoteImage
             src={src}
             alt=""
             fill
             sizes="(max-width: 1276px) 100vw, 1220px"
-            preload={priority}
-            fetchPriority={priority ? 'high' : 'auto'}
             draggable={false}
-            className={`object-cover object-center ${animate ? 'animate-fade-in' : ''}`}
+            aria-hidden
+            className={`object-cover object-center scale-110 blur-2xl opacity-60 ${animate ? 'animate-fade-in' : ''}`}
           />
-        </div>
+          {/* The banner itself, its left and right edges fading into the blur */}
+          <div className="relative h-full mx-auto w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)] max-sm:[mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
+            <RemoteImage
+              src={src}
+              alt=""
+              fill
+              sizes="(max-width: 1276px) 100vw, 1220px"
+              preload={priority}
+              fetchPriority={priority ? 'high' : 'auto'}
+              draggable={false}
+              className={`object-cover object-center ${animate ? 'animate-fade-in' : ''}`}
+            />
+          </div>
+        </>
       )}
     </div>
   );
