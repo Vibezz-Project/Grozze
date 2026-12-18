@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { preconnect } from 'react-dom';
+import { GTM_ID, gtmBootstrapScript } from '@/shared/lib/analytics';
 import { GROZZE_API_URL } from '@/shared/api';
 import './globals.css';
 import { AppShell } from '@/features/shell';
@@ -38,6 +40,20 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="pt-BR">
       <body className="bg-bg text-app-text">
+        {/* Google Tag Manager under Consent Mode: measurement stays denied
+            until the visitor accepts the optional cookies (see analytics.ts) */}
+        <Script id="gtm" strategy="afterInteractive">
+          {gtmBootstrapScript()}
+        </Script>
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: 'none', visibility: 'hidden' }}
+            title="Google Tag Manager"
+          />
+        </noscript>
         <AppShell>{children}</AppShell>
       </body>
     </html>

@@ -32,13 +32,15 @@ export default function Page() {
           Imagens remotas podem ser carregadas dos endereços existentes no
           catálogo. O player de trailer e o mapa são carregados apenas quando
           acionados e utilizam serviços externos, sujeitos às políticas dos
-          respectivos provedores.
+          respectivos provedores. O site usa o Google Tag Manager para medir a
+          audiência: os cookies de medição e de publicidade do Google só são
+          ativados se você aceitar as preferências opcionais.
         </p>
         <h2 className="text-2xl mt-7 mb-2.5">Preferências e controle</h2>
         <p className="text-[#c0cbc2] text-base leading-[1.75] mb-4">
-          Você pode rever a escolha de cookies no painel abaixo. Não há
-          ferramentas de publicidade ou analytics ativas. Limpar os dados do
-          site no navegador remove o armazenamento local.
+          Você pode rever a escolha de cookies no painel abaixo a qualquer
+          momento; recusar as opcionais desativa a medição do Google. Limpar os
+          dados do site no navegador remove o armazenamento local.
         </p>
         <CookiePreferencesButton />
         <h2 className="text-2xl mt-7 mb-2.5">Contato</h2>

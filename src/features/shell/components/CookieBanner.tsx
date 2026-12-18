@@ -24,7 +24,8 @@ export function CookieBanner() {
         </h2>
         <p className="text-[13px] text-muted m-0 max-w-[720px] leading-relaxed max-sm:text-xs max-sm:leading-snug">
           O armazenamento necessário mantém suas escolhas e o funcionamento do
-          site. Você decide sobre as preferências opcionais.{' '}
+          site. Você decide sobre as opcionais: preferências adicionais e
+          medição de audiência.{' '}
           <Link
             className="text-muted underline hover:text-lime"
             href="/privacidade"

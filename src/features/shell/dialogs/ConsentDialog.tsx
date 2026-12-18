@@ -45,10 +45,11 @@ export function ConsentDialog() {
           <label className="flex gap-3.5 justify-between border border-line p-3.5 rounded-[13px]">
             <span>
               <strong className="block text-base">
-                Preferências opcionais
+                Preferências opcionais e medição
               </strong>
               <small className="text-xs text-muted mt-1 block">
-                Autorizar armazenamento de preferências adicionais.
+                Autorizar preferências adicionais e cookies de medição de
+                audiência (Google Tag Manager e ferramentas do Google).
               </small>
             </span>
             <input
