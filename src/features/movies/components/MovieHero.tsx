@@ -70,7 +70,7 @@ export function MovieHero({
       // Studio pages measure the hero as a creative (gz contract): the
       // campaign art and the catalog's default art are different pieces
       data-gz-placement="film_hero"
-      data-gz-creative={`${m.id}_${art ? 'campaign_art' : 'default_art'}`}
+      data-gz-creative={`${m.id}_${art && !art.fromPoster ? 'campaign_art' : 'default_art'}`}
       data-gz-film={m.id}
     >
       {art ? (

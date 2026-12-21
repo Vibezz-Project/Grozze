@@ -16,6 +16,8 @@ export interface HeroArtSpec {
   desktop: HeroArtCut & { layout: 'side' | 'cover' };
   /** `height`: how far down the hero the phone cut goes (default: all). */
   mobile: HeroArtCut & { height?: string };
+  /** The movie's own poster, not a campaign art (measured apart). */
+  fromPoster?: boolean;
 }
 
 /**
