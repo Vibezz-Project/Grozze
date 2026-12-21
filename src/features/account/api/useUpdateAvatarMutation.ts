@@ -12,6 +12,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 export function useUpdateAvatarMutation() {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: {
+      analytics: {
+        name: 'avatar',
+        success: 'profile_update',
+        params: { field: 'avatar' },
+      },
+    },
     mutationFn: async (avatar: Profile['avatar']) => {
       const avatars = await ensureGrozzeList(queryClient, 'avatars');
       const option = avatars.find(

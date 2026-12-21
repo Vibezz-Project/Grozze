@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect } from 'react';
 import { cinema } from '@/entities/cinema';
+import { track, withUtm } from '@/shared/lib/analytics';
 import { dateLabel } from '@/shared/lib/date';
 import { movie, useCinemaProgram } from '@/entities/movie';
 import { useAppStore } from '@/shared/store';
@@ -14,12 +16,40 @@ export function SessionDialog({ sessionId }: { sessionId: string }) {
   // and the city lists (no extra request to the catalog per session)
   const cinemaId = String(sessionId || '').split('|')[1] ?? '';
   const { data, isPending } = useCinemaProgram(cinemaId);
-  if (isPending && cinemaId)
-    return <FilmLoader label="Carregando sessão…" compact />;
   const session = data?.rows.find((item) => item.id === sessionId);
   const film = session && movie(session.movie, content);
+  const theater = session && cinema(session.theater);
+  const params = session &&
+    film && {
+      movie_id: film.id,
+      movie_title: film.t,
+      movie_genre: film.genre,
+      movie_distributor: film.distLabel,
+      cinema_id: session.theater,
+      cinema_name: theater?.name,
+      cinema_network: theater?.network,
+      city: theater?.city,
+      uf: theater?.uf,
+      session_date: session.date,
+      session_time: session.time,
+      session_format: session.tech,
+      session_language: session.lang,
+      seller: session.seller || theater?.network,
+    };
+  // Once per session shown (not on every re-render)
+  const shownId = params ? sessionId : null;
+  useEffect(() => {
+    if (shownId && params) track('select_session', params);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownId]);
+
+  if (isPending && cinemaId)
+    return <FilmLoader label="Carregando sessão…" compact />;
   if (!session || !film) return <p>Essa sessão não está disponível.</p>;
-  const theater = cinema(session.theater);
+  // Tagged so the seller can tell (and report back) the sales from here
+  const purchaseUrl =
+    session.purchaseUrl &&
+    withUtm(session.purchaseUrl, { utm_content: film.id });
 
   const seller = session.seller || theater?.network || '';
   const details = [
@@ -57,9 +87,15 @@ export function SessionDialog({ sessionId }: { sessionId: string }) {
           <LinkButton
             primary
             full
-            href={session.purchaseUrl}
+            href={purchaseUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() =>
+              track('ticket_click', {
+                ...params,
+                outbound_url: purchaseUrl,
+              })
+            }
           >
             Comprar {seller ? `na ${seller}` : 'ingresso'}{' '}
             <Icon name="arrow" className="w-4 h-4" />

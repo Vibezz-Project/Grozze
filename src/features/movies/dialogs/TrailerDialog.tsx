@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect } from 'react';
 import { movie } from '@/entities/movie';
+import { track } from '@/shared/lib/analytics';
 import { videoId } from '@/shared/lib/media';
 import { useAppStore } from '@/shared/store';
 import { Button } from '@/shared/ui';
@@ -9,8 +11,17 @@ export function TrailerDialog({ movieId }: { movieId: string }) {
   const content = useAppStore((s) => s.content);
   const closeDialog = useAppStore((s) => s.closeDialog);
   const film = movie(movieId, content);
+  const youtubeId = film ? videoId(film.trailer) : null;
+  useEffect(() => {
+    if (film && youtubeId)
+      track('trailer_play', {
+        movie_id: film.id,
+        movie_title: film.t,
+        video_id: youtubeId,
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [movieId, youtubeId]);
   if (!film) return null;
-  const youtubeId = videoId(film.trailer);
   if (!youtubeId) {
     return (
       <div>

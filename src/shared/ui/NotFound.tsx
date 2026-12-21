@@ -1,7 +1,17 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect } from 'react';
+import { track } from '@/shared/lib/analytics';
+
 export function NotFound() {
+  // Broken links and removed movies/cinemas: where from, and which address
+  useEffect(() => {
+    track('page_not_found', {
+      page_path: window.location.pathname,
+      page_referrer: document.referrer || undefined,
+    });
+  }, []);
   return (
     <div className="page pt-[120px] pb-13 min-h-[65vh]">
       <div className="w-[min(1220px,calc(100%-56px))] mx-auto border border-line rounded-app p-6 bg-surface text-muted">

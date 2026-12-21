@@ -20,6 +20,9 @@ export function NewsCard({
 }) {
   return (
     <Link
+      data-item-id={article.slug}
+      data-item-name={article.title}
+      data-item-type="article"
       className="news-card border border-line bg-surface rounded-2xl overflow-hidden block min-w-0 max-sm:grid max-sm:grid-cols-[108px_minmax(0,1fr)]"
       href={newsHref(article.slug, scope)}
     >

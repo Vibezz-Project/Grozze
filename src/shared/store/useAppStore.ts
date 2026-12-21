@@ -16,6 +16,7 @@ import type {
   LocationState,
   Profile,
 } from '@/shared/lib/types';
+import { contentDetails, track } from '@/shared/lib/analytics';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { DialogState, PendingFavorite } from './types';
@@ -237,7 +238,19 @@ export const useAppStore = create<AppState>()(
             toastToken: state.toastToken + 1,
           })),
         clearToast: () => set({ toastMessage: null }),
-        openDialog: (id, props) => set({ dialog: { id, props } }),
+        openDialog: (id, props) => {
+          set({ dialog: { id, props } });
+          track('dialog_open', {
+            dialog_id: id,
+            // What it opened for, when that's an id (trailer, session...)
+            content_id:
+              typeof props?.movieId === 'string'
+                ? props.movieId
+                : typeof props?.cinemaId === 'string'
+                  ? props.cinemaId
+                  : undefined,
+          });
+        },
         closeDialog: () => set({ dialog: null }),
 
         /**
@@ -276,6 +289,11 @@ export const useAppStore = create<AppState>()(
           if (shouldSave) savedIds.add(id);
           else savedIds.delete(id);
           set({ account: { ...account, [key]: [...savedIds] } });
+          track(shouldSave ? 'favorite_add' : 'favorite_remove', {
+            content_type: kind,
+            content_id: id,
+            ...contentDetails(kind, id),
+          });
           const messages =
             kind === 'movie' ? FAVORITE_TOASTS.movie : FAVORITE_TOASTS.cinema;
           state.toast(shouldSave ? messages.saved : messages.removed);
@@ -304,6 +322,7 @@ export const useAppStore = create<AppState>()(
             authStatus: 'authenticated',
             dialog: null,
           });
+          track(signup ? 'sign_up' : 'login', { method: 'email' });
           if (signup) {
             state.captureLead({
               source: 'Cadastro',
@@ -345,6 +364,7 @@ export const useAppStore = create<AppState>()(
 
         logout: () => {
           void grozzeAuth.logout();
+          track('logout');
           set({ account: null, authStatus: 'guest', dialog: null });
           get().toast('Você saiu da conta.');
         },
@@ -366,6 +386,9 @@ export const useAppStore = create<AppState>()(
             consent,
             dialog: state.dialog?.id === 'consent' ? null : state.dialog,
           }));
+          track('cookie_consent', {
+            consent_optional: optional ? 'granted' : 'denied',
+          });
           get().toast('Preferências de cookies salvas.');
         },
 
@@ -374,6 +397,7 @@ export const useAppStore = create<AppState>()(
             location: { label: city, city, uf, mode: 'manual' },
             dialog: null,
           });
+          track('location_select', { method: 'manual', city, uf });
           get().toast('Localização selecionada.');
         },
 
@@ -387,6 +411,11 @@ export const useAppStore = create<AppState>()(
           };
           // Coordinates stay in memory: `toPersisted` stores only the label
           set({ location, dialog: null });
+          track('location_select', {
+            method: 'geolocation',
+            city: place?.city,
+            uf: place?.uf,
+          });
           get().toast(
             'Localização usada para mostrar os cinemas perto de você.'
           );
@@ -445,6 +474,11 @@ export const useAppStore = create<AppState>()(
             ? leads.map((lead) => (lead.key === key ? item : lead))
             : [item, ...leads];
           set({ leads: nextLeads });
+          // Only where the lead came from: name and e-mail stay out of GTM
+          track('generate_lead', {
+            lead_source: source,
+            marketing_consent: !!marketingConsent,
+          });
         },
       };
     },

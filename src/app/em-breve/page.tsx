@@ -7,6 +7,11 @@ import { ComingSoonApp } from '@/features/movies';
 export const metadata: Metadata = pageMetadata({
   title: 'Em breve nos cinemas',
   path: '/em-breve',
+  keywords: [
+    'próximas estreias',
+    'filmes que vão estrear',
+    'lançamentos do mês',
+  ],
   description:
     'Próximas estreias nos cinemas: datas de lançamento, trailers e pré-vendas dos filmes que estão chegando.',
 });

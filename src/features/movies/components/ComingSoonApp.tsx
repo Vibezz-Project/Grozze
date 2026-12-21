@@ -136,7 +136,7 @@ export function ComingSoonApp() {
           </section>
         )}
         <div className="grid gap-3 my-6">
-          <Rail aria-label="Ano">
+          <Rail aria-label="Ano" data-filter-group="year">
             {years.map((yearOption) => (
               <Chip
                 key={yearOption}
@@ -147,7 +147,7 @@ export function ComingSoonApp() {
               </Chip>
             ))}
           </Rail>
-          <Rail aria-label="Mês">
+          <Rail aria-label="Mês" data-filter-group="month">
             {months.map((monthOption) => (
               <Chip
                 key={monthOption}
@@ -159,7 +159,11 @@ export function ComingSoonApp() {
             ))}
           </Rail>
         </div>
-        <div className="grid grid-cols-6 max-lg:grid-cols-5 max-md:grid-cols-4 max-sm:grid-cols-2 gap-x-4 gap-y-6">
+        <div
+          className="grid grid-cols-6 max-lg:grid-cols-5 max-md:grid-cols-4 max-sm:grid-cols-2 gap-x-4 gap-y-6"
+          data-list-id="coming_soon"
+          data-list-name="Em breve"
+        >
           {selected.map((film) => (
             <MovieCard key={film.id} m={film} />
           ))}

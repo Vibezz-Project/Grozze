@@ -8,10 +8,13 @@ import {
   pageMetadata,
   SITE_DESCRIPTION,
   SITE_NAME,
+  SEO_ENV,
+  SITE_KEYWORDS,
+  SITE_TAGLINE,
   SITE_URL,
 } from '@/shared/lib/seo';
 
-const HOME_TITLE = `${SITE_NAME} · Filmes em cartaz, cinemas e sessões`;
+const HOME_TITLE = `${SITE_NAME} · ${SITE_TAGLINE}`;
 const homeSeo = pageMetadata({ path: '/', description: SITE_DESCRIPTION });
 
 // The shared preview gets the full title too, not just "Grozze"; the card
@@ -32,7 +35,16 @@ const siteJsonLd = {
       '@id': `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: absoluteUrl('/'),
-      logo: `${SITE_URL}/logo.png`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/logo.png`,
+        width: 1080,
+        height: 300,
+      },
+      description: SITE_DESCRIPTION,
+      ...(SEO_ENV.socialProfiles.length && {
+        sameAs: SEO_ENV.socialProfiles,
+      }),
     },
     {
       '@type': 'WebSite',
@@ -41,6 +53,7 @@ const siteJsonLd = {
       url: absoluteUrl('/'),
       description: SITE_DESCRIPTION,
       inLanguage: 'pt-BR',
+      keywords: SITE_KEYWORDS.join(', '),
       publisher: { '@id': `${SITE_URL}/#organization` },
     },
   ],

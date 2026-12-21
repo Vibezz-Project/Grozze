@@ -10,6 +10,9 @@ import { CookieBanner } from './CookieBanner';
 import { DialogRoot } from './DialogRoot';
 import { SessionBootstrap } from './SessionBootstrap';
 import { ConsentModeSync } from './ConsentModeSync';
+import { AnalyticsBridge } from './AnalyticsBridge';
+import { PageViewTracker } from './PageViewTracker';
+import { InteractionTracker } from './InteractionTracker';
 import { AutoLocation } from './AutoLocation';
 import { Toast } from './Toast';
 
@@ -29,6 +32,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <SessionBootstrap />
         <AutoLocation />
         <ConsentModeSync />
+        <AnalyticsBridge />
+        <PageViewTracker />
+        <InteractionTracker />
       </ClientOnly>
       <ClientOnly>
         <Header />

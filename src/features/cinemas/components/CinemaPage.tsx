@@ -12,7 +12,7 @@ import {
   RoomBlocks,
 } from '@/features/movies';
 import { useAppStore } from '@/shared/store';
-import { FilmLoader, Icon, NotFound, TextLink } from '@/shared/ui';
+import { FilmLoader, Icon, NotFound, ShareButton, TextLink } from '@/shared/ui';
 import { useCinemaProgram } from '../api';
 
 function roomCountLabel(roomCount: number) {
@@ -90,6 +90,18 @@ export function CinemaPage({ id }: { id: string }) {
               Site do cinema <Icon name="arrow" className="w-4 h-4" />
             </a>
           )}
+          <ShareButton
+            title={cinemaInfo.name}
+            text={`Programação do ${cinemaInfo.name} na Grozze`}
+            contentType="cinema"
+            itemId={cinemaInfo.id}
+            params={{
+              cinema_name: cinemaInfo.name,
+              cinema_network: cinemaInfo.network,
+              city: cinemaInfo.city,
+            }}
+            className="min-h-10! px-3.5! py-2! text-[13px]!"
+          />
           <p className="m-0 text-xs text-faint">
             Valores variam por sala, dia e tecnologia.
           </p>
@@ -111,6 +123,11 @@ function CinemaMovie({ film, rows }: { film: Movie; rows: Showtime[] }) {
     <article
       className="grid grid-cols-[92px_1fr] max-sm:grid-cols-[72px_1fr] gap-4.5 max-sm:gap-3.5 py-5.5 border-t border-line first:border-0 first:pt-0"
       data-movie={shown.id}
+      data-item-id={shown.id}
+      data-item-name={shown.t}
+      data-item-type="movie"
+      data-item-category={shown.genre?.split(',')[0]?.trim() || undefined}
+      data-item-brand={shown.distLabel || undefined}
     >
       <Link href={href} aria-label={`Ver ${shown.t}`}>
         <MoviePoster m={shown} className="rounded-xl" />
@@ -196,7 +213,7 @@ function CinemaProgram({ cinemaId }: { cinemaId: string }) {
         Sessões neste cinema
       </h2>
       {dates.length > 0 && (
-        <Rail aria-label="Datas de sessão">
+        <Rail aria-label="Datas de sessão" data-filter-group="date">
           {dates.map((day) => (
             <DateButton
               key={day}
@@ -207,7 +224,13 @@ function CinemaProgram({ cinemaId }: { cinemaId: string }) {
           ))}
         </Rail>
       )}
-      <div className="mt-6">{body}</div>
+      <div
+        className="mt-6"
+        data-list-id="cinema_program"
+        data-list-name="Sessões neste cinema"
+      >
+        {body}
+      </div>
     </section>
   );
 }

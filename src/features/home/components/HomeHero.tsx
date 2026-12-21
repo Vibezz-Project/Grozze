@@ -2,7 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { heroBanner, movieHref, StatusTag, type Movie } from '@/entities/movie';
+import {
+  heroBanner,
+  movieHref,
+  movieItem,
+  StatusTag,
+  type Movie,
+} from '@/entities/movie';
+import { track } from '@/shared/lib/analytics';
 import { useAppStore } from '@/shared/store';
 import { MovieMeta } from '@/features/movies';
 import { HeroBackdrop, Icon } from '@/shared/ui';
@@ -43,6 +50,19 @@ export function HomeHero({ list }: { list: Movie[] }) {
     }, 7500);
     return () => clearInterval(timer);
   }, [paused, hovering, dialogOpen, list.length]);
+
+  // `view_promotion` for each slide the first time it shows (per visit to
+  // the home), with its position in the carousel
+  const film0 = list.length ? list[index % list.length] : null;
+  const seenSlides = useRef(new Set<string>());
+  useEffect(() => {
+    if (!film0 || seenSlides.current.has(film0.id)) return;
+    seenSlides.current.add(film0.id);
+    const slot = index % list.length;
+    track('view_promotion', promotionParams(film0, slot), {
+      items: [promotionItem(film0, slot)],
+    });
+  }, [film0, index, list.length]);
 
   // Keeps the hero's space while the banners load, so the sections below
   // don't jump down when it arrives (layout shift)
@@ -94,6 +114,19 @@ export function HomeHero({ list }: { list: Movie[] }) {
         <div
           key={film.id}
           className="w-[720px] max-w-full min-w-0 max-sm:text-center animate-fade-up"
+          // `select_promotion` for the title, "Compre agora" and "Trailer"
+          onClickCapture={(event) => {
+            const target = (event.target as HTMLElement).closest('a, button');
+            if (!target) return;
+            track(
+              'select_promotion',
+              {
+                ...promotionParams(film, current),
+                cta: target.getAttribute('data-cta') || 'title',
+              },
+              { items: [promotionItem(film, current)] }
+            );
+          }}
         >
           <StatusTag
             m={film}
@@ -111,12 +144,14 @@ export function HomeHero({ list }: { list: Movie[] }) {
             <Link
               className="min-h-[46px] max-sm:min-h-[43px] px-5 py-2.5 rounded-full bg-lime text-[#081004] font-extrabold inline-flex items-center gap-2 text-sm hover:bg-[#d5ff70] press"
               href={`${href}?focus=sessoes`}
+              data-cta="buy"
             >
               <Icon name="ticket" /> Compre agora
             </Link>
             <button
               type="button"
               className="min-h-[46px] max-sm:min-h-[43px] px-5 py-2.5 rounded-full border border-line bg-white/[0.035] inline-flex items-center gap-2 text-sm font-semibold hover:bg-lime-soft hover:border-lime/40 press"
+              data-cta="trailer"
               onClick={() => openDialog('trailer', { movieId: film.id })}
             >
               <Icon name="play" /> Trailer
@@ -156,3 +191,14 @@ export function HomeHero({ list }: { list: Movie[] }) {
     </section>
   );
 }
+
+/** The home banner as a GA4 promotion (`creative_slot` = position, from 1). */
+const promotionParams = (film: Movie, slot: number) => ({
+  promotion_id: film.id,
+  promotion_name: film.t,
+  creative_name: 'home_hero',
+  creative_slot: String(slot + 1),
+});
+
+const promotionItem = (film: Movie, slot: number) =>
+  movieItem(film, { ...promotionParams(film, slot), index: slot });

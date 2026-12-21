@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { CatalogGate } from '@/entities/catalog';
 import { ClientOnly, JsonLd } from '@/shared/ui';
+import { breadcrumbJsonLd } from '@/shared/lib/seo';
 import { CinemaPage } from '@/features/cinemas';
 import { PrefetchCinemaProgram } from '@/entities/movie';
 import {
@@ -38,6 +39,14 @@ export default async function Page({
   return (
     <>
       {cinema && <JsonLd data={cinemaJsonLd(cinema, `/cinema/${id}`)} />}
+      {cinema && (
+        <JsonLd
+          data={breadcrumbJsonLd([
+            ['Cinemas', '/cinemas'],
+            [cinema.name, `/cinema/${id}`],
+          ])}
+        />
+      )}
       <ClientOnly>
         {/* Sessions load alongside the catalog, not after it */}
         <PrefetchCinemaProgram cinemaId={id} />

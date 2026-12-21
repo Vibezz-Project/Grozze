@@ -32,8 +32,16 @@ export function MovieSection({
   note?: ReactNode;
 }) {
   if (!list.length && !loading) return null;
+  const listId = id || slug(title);
+
   return (
-    <section className="py-8 max-sm:py-6" id={id}>
+    // Measured as a list (`view_item_list` / `select_item`, see InteractionTracker)
+    <section
+      className="py-8 max-sm:py-6"
+      id={id}
+      data-list-id={listId}
+      data-list-name={title}
+    >
       <div className="w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] mx-auto">
         <div className="flex items-end justify-between gap-6 max-sm:gap-3 mb-4.5 max-sm:mb-3.5 min-w-0">
           <div>
@@ -86,3 +94,12 @@ export function MovieSection({
     </section>
   );
 }
+
+/** "Top 10 da semana" → "top-10-da-semana" (list id when none is given). */
+const slug = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');

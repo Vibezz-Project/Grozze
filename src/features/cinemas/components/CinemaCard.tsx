@@ -27,6 +27,11 @@ export function CinemaCard({ c }: { c: Cinema }) {
 
   return (
     <article
+      data-item-id={c.id}
+      data-item-name={c.name}
+      data-item-type="cinema"
+      data-item-category={c.network || undefined}
+      data-item-brand={c.city || undefined}
       className={`cinema-card grid grid-cols-[minmax(0,1fr)_auto] gap-4 items-center border rounded-[17px] p-5 min-w-0 max-sm:p-4 max-sm:rounded-2xl ${
         saved
           ? 'border-lime/30 bg-gradient-to-[120deg] from-lime-soft to-surface'

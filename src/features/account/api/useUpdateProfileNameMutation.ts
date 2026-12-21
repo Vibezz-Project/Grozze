@@ -6,6 +6,13 @@ import { useMutation } from '@tanstack/react-query';
 
 export function useUpdateProfileNameMutation() {
   return useMutation({
+    meta: {
+      analytics: {
+        name: 'profile_name',
+        success: 'profile_update',
+        params: { field: 'name' },
+      },
+    },
     mutationFn: (name: string) => grozzeAuth.updateMe({ name: name.trim() }),
     onSuccess: (user) => {
       const store = useAppStore.getState();

@@ -19,6 +19,13 @@ export function useSessionsQuery() {
 export function useRevokeSessionMutation() {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: {
+      analytics: {
+        name: 'revoke_session',
+        success: 'profile_update',
+        params: { field: 'sessions' },
+      },
+    },
     mutationFn: (sessionId: string | null) =>
       sessionId
         ? grozzeAuth.revokeSession(sessionId)
@@ -40,6 +47,13 @@ export function useChangePasswordMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     ...SENSITIVE_MUTATION,
+    meta: {
+      analytics: {
+        name: 'change_password',
+        success: 'profile_update',
+        params: { field: 'password' },
+      },
+    },
     mutationFn: ({
       currentPassword,
       newPassword,

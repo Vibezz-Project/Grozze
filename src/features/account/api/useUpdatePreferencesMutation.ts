@@ -14,6 +14,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 export function useUpdatePreferencesMutation() {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: {
+      analytics: {
+        name: 'preferences',
+        success: 'profile_update',
+        params: { field: 'preferences' },
+      },
+    },
     mutationFn: async (prefs: Preferences) => {
       const [languages, experiences, genres] = await Promise.all([
         ensureGrozzeList(queryClient, 'languages'),

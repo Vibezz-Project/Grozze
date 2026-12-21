@@ -15,6 +15,7 @@ export const AVATAR_KEY_BY_NAME: Record<string, Profile['avatar']> = {
  */
 export function toProfile(user: GrozzeUser): Profile {
   return {
+    id: user.id,
     name: user.name,
     email: user.email,
     role: user.role,

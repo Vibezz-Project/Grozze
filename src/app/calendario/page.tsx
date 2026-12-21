@@ -7,6 +7,11 @@ import { CalendarApp } from '@/features/movies';
 export const metadata: Metadata = pageMetadata({
   title: 'Calendário de estreias',
   path: '/calendario',
+  keywords: [
+    'calendário de estreias',
+    'datas de lançamento',
+    'estreias da semana',
+  ],
   description:
     'Quadro de lançamentos: as estreias nos cinemas semana a semana, por distribuidora.',
 });

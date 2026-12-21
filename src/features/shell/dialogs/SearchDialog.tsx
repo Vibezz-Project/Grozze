@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { track } from '@/shared/lib/analytics';
 import {
   allMovies,
   movieHref,
@@ -66,6 +67,23 @@ export function SearchDialog({ scope }: { scope?: string | null }) {
 
   const hasResults = movies.length || cinemas.length;
 
+  // `search` once the visitor stops typing for a second (not per letter)
+  const term = query.trim();
+  const resultCount = movies.length + cinemas.length;
+  useEffect(() => {
+    if (term.length < 2) return;
+    const timer = window.setTimeout(
+      () =>
+        track('search', {
+          search_term: term.slice(0, 100),
+          search_results: resultCount,
+          search_scope: scope || 'site',
+        }),
+      1000
+    );
+    return () => window.clearTimeout(timer);
+  }, [term, resultCount, scope]);
+
   return (
     <div>
       <h2 className="text-[34px] leading-[1.08] tracking-tight m-0 mb-4 pr-10">
@@ -84,7 +102,13 @@ export function SearchDialog({ scope }: { scope?: string | null }) {
           className="min-w-0 w-full text-app-text border-0 outline-none bg-transparent text-base h-[50px]"
         />
       </label>
-      <div className="mt-4">
+      {/* Clicks on results are `select_item`; no list view per keystroke */}
+      <div
+        className="mt-4"
+        data-list-id="search_results"
+        data-list-name="Busca"
+        data-list-view="off"
+      >
         {!hasResults && (
           <p className="text-muted">Nenhum resultado encontrado.</p>
         )}
@@ -98,6 +122,11 @@ export function SearchDialog({ scope }: { scope?: string | null }) {
             key={cinema.id}
             className="block mb-1.5 p-4 rounded-2xl border border-line bg-surface2"
             href={`/cinema/${cinema.id}`}
+            data-item-id={cinema.id}
+            data-item-name={cinema.name}
+            data-item-type="cinema"
+            data-item-category={cinema.network || undefined}
+            data-item-brand={cinema.city || undefined}
           >
             <strong className="block">{cinema.name}</strong>
             <small className="text-muted text-xs mt-1.5 block">
@@ -130,6 +159,11 @@ function MovieResult({
     <Link
       className="block mb-1.5 p-4 rounded-2xl border border-line bg-surface2"
       href={movieHref(movie.id, scope)}
+      data-item-id={movie.id}
+      data-item-name={movie.t}
+      data-item-type="movie"
+      data-item-category={movie.genre?.split(',')[0]?.trim() || undefined}
+      data-item-brand={movie.distLabel || undefined}
     >
       <strong className="block">{movie.t}</strong>
       <small className="text-muted text-xs mt-1.5 block">

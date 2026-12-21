@@ -5,7 +5,7 @@ import { dateLabel } from '@/shared/lib/date';
 import { movie, type Movie } from '@/entities/movie';
 import { useAppStore } from '@/shared/store';
 import { MovieSection } from '@/features/movies';
-import { EmptyState, FilmLoader, NotFound } from '@/shared/ui';
+import { EmptyState, FilmLoader, NotFound, ShareButton } from '@/shared/ui';
 import { GrozzeApiError } from '@/shared/api';
 import { useNewsArticleQuery } from '../api';
 
@@ -68,6 +68,13 @@ export function ArticleApp({
             {article.summary}
           </p>
         )}
+        <ShareButton
+          title={article.title}
+          text={article.summary || undefined}
+          contentType="article"
+          itemId={article.slug}
+          params={{ article_title: article.title }}
+        />
         <div
           className="h-[190px] rounded-app my-5.5 bg-gradient-to-[130deg] from-[#263e2d] to-[#112319] bg-cover bg-center"
           style={

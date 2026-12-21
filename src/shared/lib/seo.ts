@@ -10,6 +10,44 @@ export const SITE_URL = (
 export const SITE_DESCRIPTION =
   'Filmes em cartaz, estreias, cinemas e horários das sessões perto de você. Compare e encontre sua próxima ida ao cinema.';
 
+/** Short line under the name (manifest, home title, sharing card). */
+export const SITE_TAGLINE = 'Filmes em cartaz, cinemas e sessões';
+
+/** Brand colors (see globals.css): page background and accent. */
+export const BRAND_BG = '#050807';
+export const BRAND_LIME = '#c8ff39';
+
+/** Search terms the whole site is about (`<meta name="keywords">`). */
+export const SITE_KEYWORDS = [
+  'cinema',
+  'filmes em cartaz',
+  'programação de cinema',
+  'horários de cinema',
+  'sessões de cinema',
+  'estreias',
+  'lançamentos',
+  'em breve nos cinemas',
+  'trailers',
+  'ingressos',
+  'cinemas perto de mim',
+];
+
+/**
+ * Optional ids from the environment: site ownership for Google Search
+ * Console / Bing Webmaster, the X (Twitter) and Facebook accounts, and the
+ * brand's social profiles (comma separated, for schema.org `sameAs`).
+ */
+export const SEO_ENV = {
+  googleVerification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || '',
+  bingVerification: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || '',
+  twitterHandle: process.env.NEXT_PUBLIC_TWITTER_HANDLE || '',
+  facebookAppId: process.env.NEXT_PUBLIC_FACEBOOK_APP_ID || '',
+  socialProfiles: (process.env.NEXT_PUBLIC_SOCIAL_PROFILES || '')
+    .split(',')
+    .map((url) => url.trim())
+    .filter(Boolean),
+};
+
 /** The site's paths end with "/" (`trailingSlash`), and so must canonicals. */
 export function sitePath(path: string): string {
   const withSlash = path.startsWith('/') ? path : `/${path}`;
@@ -84,7 +122,33 @@ export interface PageSeo {
   authors?: string[];
   /** Pages that shouldn't be in search results (login, account...). */
   noindex?: boolean;
+  /** Extra search terms of this page, added to the site's. */
+  keywords?: string[];
+  /** Movie details for Open Graph (type `video.movie`). */
+  movie?: {
+    actors?: string[];
+    directors?: string[];
+    /** Seconds. */
+    duration?: number;
+    releaseDate?: string;
+    tags?: string[];
+    /** YouTube video id of the trailer. */
+    trailer?: string;
+  };
 }
+
+/** `og:video` of a YouTube trailer. */
+const youtubeVideo = (id: string) => ({
+  url: `https://www.youtube.com/embed/${id}`,
+  secureUrl: `https://www.youtube.com/embed/${id}`,
+  type: 'text/html',
+  width: 1280,
+  height: 720,
+});
+
+/** `@handle` from "handle", "@handle" or a profile URL. */
+export const twitterAt = (handle: string) =>
+  handle ? `@${handle.replace(/^.*\//, '').replace(/^@/, '')}` : undefined;
 
 /**
  * Metadata of a public page: title, description, canonical, Open Graph
@@ -119,18 +183,73 @@ export function pageMetadata(seo: PageSeo): Metadata {
             ...(seo.authors?.length && { authors: seo.authors }),
           }
         : seo.type === 'video.movie'
-          ? { ...base, type: 'video.movie' }
+          ? {
+              ...base,
+              type: 'video.movie',
+              ...(seo.movie?.actors?.length && { actors: seo.movie.actors }),
+              ...(seo.movie?.directors?.length && {
+                directors: seo.movie.directors,
+              }),
+              ...(seo.movie?.duration && { duration: seo.movie.duration }),
+              ...(seo.movie?.releaseDate && {
+                releaseDate: seo.movie.releaseDate,
+              }),
+              ...(seo.movie?.tags?.length && { tags: seo.movie.tags }),
+              ...(seo.movie?.trailer && {
+                videos: [youtubeVideo(seo.movie.trailer)],
+              }),
+            }
           : { ...base, type: 'website' },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
       images: sharedImages,
+      ...(twitterAt(SEO_ENV.twitterHandle) && {
+        site: twitterAt(SEO_ENV.twitterHandle),
+      }),
     },
-    ...(seo.noindex && { robots: { index: false, follow: true } }),
+    ...(seo.keywords?.length && {
+      keywords: [...new Set([...seo.keywords, ...SITE_KEYWORDS])],
+    }),
+    ...(seo.noindex && {
+      robots: { index: false, follow: true, googleBot: { index: false } },
+    }),
   };
 }
 
 /** Metadata of a page kept out of search results (it still has a title). */
 export const privatePage = (title: string, path: string): Metadata =>
   pageMetadata({ title, path, noindex: true });
+
+/**
+ * schema.org `BreadcrumbList`: where the page sits in the site, shown by
+ * Google instead of the bare URL. `[name, path]` from the home down.
+ */
+export function breadcrumbJsonLd(items: [name: string, path: string][]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Início', '/'] as const, ...items].map(
+      ([name, path], index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name,
+        item: absoluteUrl(path),
+      })
+    ),
+  };
+}
+
+/** schema.org `FAQPage` from `[question, answer]` pairs. */
+export function faqJsonLd(items: [question: string, answer: string][]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map(([question, answer]) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  };
+}

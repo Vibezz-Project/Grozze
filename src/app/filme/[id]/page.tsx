@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { CatalogGate } from '@/entities/catalog';
 import { ClientOnly, JsonLd } from '@/shared/ui';
+import { breadcrumbJsonLd } from '@/shared/lib/seo';
 import { MoviePage } from '@/features/movies';
 import {
   getMovieForSeo,
@@ -38,6 +39,14 @@ export default async function Page({
   return (
     <>
       {movie && <JsonLd data={movieJsonLd(movie, `/filme/${id}`)} />}
+      {movie && (
+        <JsonLd
+          data={breadcrumbJsonLd([
+            ['Filmes', '/filmes'],
+            [movie.t, `/filme/${id}`],
+          ])}
+        />
+      )}
       <ClientOnly>
         {/* Sessions load alongside the catalog, not after it */}
         <PrefetchMovieShowtimes movieId={id} />

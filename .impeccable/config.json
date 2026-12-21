@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "docs/guia/guia-medicao.html"
+        ],
+        "createdAt": "2026-12-21T15:08:58.283Z",
+        "reason": "Claude: print-only A4 guide sized in pt (10pt body = 13.3px, 8-9pt for table and caption text, normal print sizes); never shown on screen"
+      }
+    ]
+  }
+}

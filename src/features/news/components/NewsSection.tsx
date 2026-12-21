@@ -27,7 +27,11 @@ export function NewsSection({
             </h2>
           </div>
         </div>
-        <div className="grid grid-cols-3 max-sm:grid-cols-1 gap-4.5">
+        <div
+          className="grid grid-cols-3 max-sm:grid-cols-1 gap-4.5"
+          data-list-id={scope ? `news_${scope}` : 'news_latest'}
+          data-list-name={title}
+        >
           {items.slice(0, 3).map((item) => (
             <NewsCard key={item.id} article={item} scope={scope} />
           ))}

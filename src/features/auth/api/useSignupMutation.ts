@@ -21,6 +21,7 @@ export interface SignupInput {
 export function useSignupMutation() {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { analytics: { name: 'sign_up' } },
     ...SENSITIVE_MUTATION,
     mutationFn: async (input: SignupInput) => {
       const genres = input.favoriteGenres.length

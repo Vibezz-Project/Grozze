@@ -36,6 +36,24 @@ export default function Page() {
           audiência: os cookies de medição e de publicidade do Google só são
           ativados se você aceitar as preferências opcionais.
         </p>
+        <h2 className="text-2xl mt-7 mb-2.5">Medição de audiência</h2>
+        <p className="text-[#c0cbc2] text-base leading-[1.75]">
+          Para entender como o site é usado, registramos ações como páginas
+          vistas, buscas, trailers abertos, sessões consultadas, cliques para
+          comprar ingresso, favoritos, compartilhamentos, filtros usados, links
+          clicados, quanto da página foi rolado e erros que aconteceram. Junto
+          com elas vão a cidade escolhida, os gêneros e formatos preferidos e os
+          filmes e cinemas favoritos. Quando você está na sua conta, enviamos
+          também um identificador interno da conta, que não é seu nome nem seu
+          e-mail, para reconhecer suas visitas em diferentes aparelhos. Esses
+          dados vão para o Google Analytics, por meio do Google Tag Manager, e
+          só são medidos com cookies se você aceitar as preferências opcionais.
+        </p>
+        <p className="text-[#c0cbc2] text-base leading-[1.75]">
+          Os links de compra levam a marcação <code>utm_source=grozze</code>,
+          para que o site de venda saiba que a visita veio da Grozze. Nenhum
+          dado pessoal vai nesse link.
+        </p>
         <h2 className="text-2xl mt-7 mb-2.5">Preferências e controle</h2>
         <p className="text-[#c0cbc2] text-base leading-[1.75] mb-4">
           Você pode rever a escolha de cookies no painel abaixo a qualquer

@@ -12,6 +12,7 @@ export interface LoginInput {
 export function useLoginMutation() {
   return useMutation({
     ...SENSITIVE_MUTATION,
+    meta: { analytics: { name: 'login' } },
     mutationFn: ({ email, password }: LoginInput) =>
       grozzeAuth.login(email, password),
     onSuccess: (user) => useAppStore.getState().completeLogin(user),

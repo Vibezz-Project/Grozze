@@ -115,6 +115,7 @@ export function CinemasApp() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              data-track-search="cinemas"
               placeholder="Buscar cinema, bairro ou cidade"
               aria-label="Buscar cinema, bairro ou cidade"
               className="min-w-0 w-full text-app-text border-0 outline-none bg-transparent text-base h-[50px] max-sm:h-[46px]"
@@ -152,7 +153,11 @@ export function CinemasApp() {
               </div>
             )}
           </div>
-          <div className="grid gap-3">
+          <div
+            className="grid gap-3"
+            data-list-id={query ? 'cinema_search' : 'cinemas'}
+            data-list-name={query ? 'Busca de cinemas' : 'Cinemas'}
+          >
             {!query && !hasLocation(location) && (
               <ChooseLocation>
                 Escolha sua cidade para ver os cinemas perto de você. Você

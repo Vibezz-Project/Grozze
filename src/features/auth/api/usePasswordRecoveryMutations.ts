@@ -6,6 +6,12 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 /** Sends the reset link. Same answer whether the e-mail has an account or not. */
 export function useForgotPasswordMutation() {
   return useMutation({
+    meta: {
+      analytics: {
+        name: 'password_reset_request',
+        success: 'password_reset_request',
+      },
+    },
     mutationFn: (email: string) => grozzeAuth.forgotPassword(email),
   });
 }
@@ -14,6 +20,7 @@ export function useForgotPasswordMutation() {
 export function useResetPasswordMutation() {
   return useMutation({
     ...SENSITIVE_MUTATION,
+    meta: { analytics: { name: 'password_reset', success: 'password_reset' } },
     mutationFn: ({ token, password }: { token: string; password: string }) =>
       grozzeAuth.resetPassword(token, password),
   });

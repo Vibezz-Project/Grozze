@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { NEWS_ENABLED } from '@/shared/lib/features';
 import { CatalogGate } from '@/entities/catalog';
 import { ClientOnly, JsonLd } from '@/shared/ui';
+import { breadcrumbJsonLd } from '@/shared/lib/seo';
 import { ArticleApp } from '@/features/news';
 import { getNewsForSeo, newsJsonLd, newsPageMetadata } from '@/entities/news';
 
@@ -39,6 +40,14 @@ export default async function Page({
   return (
     <>
       {article && <JsonLd data={newsJsonLd(article, `/noticia/${id}`)} />}
+      {article && (
+        <JsonLd
+          data={breadcrumbJsonLd([
+            ['Notícias', '/noticias'],
+            [article.title, `/noticia/${id}`],
+          ])}
+        />
+      )}
       <ClientOnly>
         <CatalogGate>
           <ArticleApp slug={id} />

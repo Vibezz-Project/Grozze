@@ -6,6 +6,8 @@ export interface Preferences {
 }
 
 export interface Profile {
+  /** Internal id from the Grozze API (never the e-mail); older saves lack it. */
+  id?: string;
   name: string;
   email: string;
   /** From the Grozze API; profiles saved before login existed don't have it. */

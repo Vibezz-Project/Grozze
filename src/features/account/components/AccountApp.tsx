@@ -86,7 +86,11 @@ function EmptyStateWithLink({
 
 function MovieGrid({ movies }: { movies: SavedMovies }) {
   return (
-    <div className="grid grid-cols-4 max-sm:grid-cols-3 gap-4">
+    <div
+      className="grid grid-cols-4 max-sm:grid-cols-3 gap-4"
+      data-list-id="account_favorite_movies"
+      data-list-name="Filmes favoritos"
+    >
       {movies.map((savedMovie) => (
         <MovieCard key={savedMovie.id} m={savedMovie} />
       ))}
@@ -103,7 +107,11 @@ function CinemaList({
   emptyState: ReactNode;
 }) {
   return (
-    <div className="grid gap-3">
+    <div
+      className="grid gap-3"
+      data-list-id="account_favorite_cinemas"
+      data-list-name="Cinemas favoritos"
+    >
       {cinemas.length
         ? cinemas.map((cinema) => <CinemaCard key={cinema.id} c={cinema} />)
         : emptyState}

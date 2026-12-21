@@ -24,6 +24,7 @@ export function BottomNav() {
   return (
     <nav
       id="bottom-nav"
+      data-nav-area="bottom_nav"
       className="hidden max-sm:flex fixed bottom-0 left-0 right-0 z-[70] justify-around items-center min-h-[67px] px-2 pt-2.5 pb-[calc(9px+env(safe-area-inset-bottom))] bg-bg/[0.97] border-t border-line backdrop-blur-2xl"
       aria-label="Atalhos mobile"
     >

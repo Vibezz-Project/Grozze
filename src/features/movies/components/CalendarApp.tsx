@@ -226,6 +226,7 @@ export function CalendarApp() {
         <form
           role="search"
           className="flex flex-wrap items-center gap-2.5 mb-3"
+          data-filter-group="calendar"
           onSubmit={(event) => event.preventDefault()}
         >
           <label className="sr-only" htmlFor="calendar-year">
@@ -233,6 +234,7 @@ export function CalendarApp() {
           </label>
           <select
             id="calendar-year"
+            data-filter-type="year"
             className={selectClass}
             value={year}
             onChange={(event) =>
@@ -250,6 +252,7 @@ export function CalendarApp() {
           </label>
           <select
             id="calendar-filter"
+            data-filter-type="calendar_filter"
             className={selectClass}
             value={filter}
             onChange={(event) => setUrlParam('filtro', event.target.value)}
@@ -269,6 +272,7 @@ export function CalendarApp() {
             type="search"
             className={`${inputClass} flex-1 min-w-[180px] max-w-[320px] max-sm:max-w-none`}
             placeholder="Buscar filme ou distribuidora"
+            data-track-search="calendar"
             value={query}
             onChange={(event) => setUrlParam('q', event.target.value)}
           />
@@ -276,6 +280,8 @@ export function CalendarApp() {
             <button
               type="button"
               onClick={goToThisWeek}
+              data-track="calendar_action"
+              data-track-action="this_week"
               className="min-h-11 px-4 rounded-full border border-lime/40 text-lime text-sm font-bold inline-flex items-center gap-2 hover:bg-lime-soft press max-sm:flex-1 max-sm:justify-center"
             >
               <Icon name="clock" className="w-4 h-4" /> Semana atual
@@ -283,6 +289,8 @@ export function CalendarApp() {
             <button
               type="button"
               onClick={exportCsv}
+              data-track="calendar_action"
+              data-track-action="export_csv"
               disabled={!total}
               className="min-h-11 px-4 rounded-full border border-line text-sm font-bold inline-flex items-center gap-2 hover:border-lime/50 press disabled:opacity-40 max-sm:flex-1 max-sm:justify-center"
             >

@@ -63,7 +63,15 @@ export const MovieCard = memo(function MovieCard({
   }
 
   return (
-    <article className="movie-card group/card min-w-0 relative">
+    <article
+      className="movie-card group/card min-w-0 relative"
+      // Read by the list measurement (InteractionTracker)
+      data-item-id={m.id}
+      data-item-name={m.t}
+      data-item-type="movie"
+      data-item-category={m.genre?.split(',')[0]?.trim() || undefined}
+      data-item-brand={m.distLabel || undefined}
+    >
       <div className="poster-box relative min-w-0 isolate">
         <Link className="block" href={href} aria-label={`Ver ${m.t}`}>
           <MoviePoster m={m} />

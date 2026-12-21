@@ -11,7 +11,7 @@ import {
 } from '@/entities/movie';
 import { useAppStore } from '@/shared/store';
 import { MovieMeta } from './MovieMeta';
-import { Icon, TextLink } from '@/shared/ui';
+import { Icon, ShareButton, TextLink } from '@/shared/ui';
 import { SaveButton } from './SaveButton';
 import { HeroBackdrop } from '@/shared/ui';
 
@@ -133,6 +133,13 @@ export function MovieHero({ m, path }: { m: Movie; path: string }) {
             >
               <Icon name="play" /> Trailer
             </button>
+            <ShareButton
+              title={m.t}
+              text={`${m.t}: sessões e horários na Grozze`}
+              contentType="movie"
+              itemId={m.id}
+              params={{ movie_title: m.t, movie_genre: m.genre }}
+            />
           </div>
         </div>
       </div>

@@ -103,11 +103,20 @@ export function HomeApp() {
                 Gerenciar <Icon name="arrow" className="w-4 h-4" />
               </Link>
             </div>
-            <div className="grid grid-cols-3 max-sm:flex max-sm:overflow-auto max-sm:no-scrollbar gap-3.5">
+            <div
+              className="grid grid-cols-3 max-sm:flex max-sm:overflow-auto max-sm:no-scrollbar gap-3.5"
+              data-list-id="home_favorite_cinemas"
+              data-list-name="Cinemas favoritos"
+            >
               {favoriteCinemas.map((theater) => (
                 <Link
                   key={theater.id}
                   href={`/cinema/${theater.id}`}
+                  data-item-id={theater.id}
+                  data-item-name={theater.name}
+                  data-item-type="cinema"
+                  data-item-category={theater.network || undefined}
+                  data-item-brand={theater.city || undefined}
                   className="border border-line rounded-2xl bg-surface p-4.5 min-w-0 max-sm:shrink-0 max-sm:w-[235px]"
                 >
                   <strong className="block">{theater.name}</strong>

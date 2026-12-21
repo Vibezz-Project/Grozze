@@ -96,6 +96,7 @@ export function DateButton({
       onClick={onSelect}
       aria-pressed={selected}
       aria-label={dateLabel(date, true)}
+      data-filter-value={date}
       className={`press shrink-0 flex-none w-[100px] min-h-[74px] border border-line rounded-2xl bg-[#0b100d] text-app-text text-left px-3.5 py-3 ${
         selected ? 'bg-lime! text-[#081004]! border-lime!' : ''
       }`}

@@ -22,14 +22,31 @@ export const getMovieForSeo = cache(
   }
 );
 
-/** "1h39" / "45 min" → ISO 8601 duration ("PT1H39M"). */
-function isoDuration(label: string | undefined): string | undefined {
+/** "1h39" / "45 min" → [hours, minutes], or null when it isn't a duration. */
+function parseDuration(label: string | undefined): [number, number] | null {
   const match = String(label || '').match(
     /^(?:(\d+)h)?\s*(?:(\d+)\s*(?:min)?)?$/
   );
-  if (!match || (!match[1] && !match[2])) return undefined;
-  return `PT${match[1] ? `${Number(match[1])}H` : ''}${match[2] ? `${Number(match[2])}M` : ''}`;
+  if (!match || (!match[1] && !match[2])) return null;
+  return [Number(match[1] || 0), Number(match[2] || 0)];
 }
+
+/** "1h39" / "45 min" → ISO 8601 duration ("PT1H39M"). */
+function isoDuration(label: string | undefined): string | undefined {
+  const parsed = parseDuration(label);
+  if (!parsed) return undefined;
+  const [h, min] = parsed;
+  return `PT${h ? `${h}H` : ''}${min ? `${min}M` : ''}`;
+}
+
+/** "1h39" → 5940 (seconds, as `video:duration` wants). */
+function durationSeconds(label: string | undefined): number | undefined {
+  const parsed = parseDuration(label);
+  return parsed ? (parsed[0] * 60 + parsed[1]) * 60 : undefined;
+}
+
+const genres = (m: Movie) =>
+  m.genre ? m.genre.split(/\s*,\s*/).filter(Boolean) : [];
 
 /** schema.org `Movie` of a movie page. */
 export function movieJsonLd(m: Movie, path: string) {
@@ -42,7 +59,15 @@ export function movieJsonLd(m: Movie, path: string) {
     image: m.poster || m.backdrop || undefined,
     description: metaText(m.syn, 500) || undefined,
     datePublished: m.releaseDate || undefined,
-    genre: m.genre ? m.genre.split(/\s*,\s*/).filter(Boolean) : undefined,
+    genre: genres(m).length ? genres(m) : undefined,
+    alternateName:
+      m.originalTitle && m.originalTitle !== m.t ? m.originalTitle : undefined,
+    countryOfOrigin: m.country
+      ? m.country
+          .split(/\s*,\s*/)
+          .filter(Boolean)
+          .map((name) => ({ '@type': 'Country', name }))
+      : undefined,
     duration: isoDuration(m.dur),
     contentRating: m.rating
       ? m.rating === 'Livre'
@@ -55,6 +80,7 @@ export function movieJsonLd(m: Movie, path: string) {
       ? {
           '@type': 'VideoObject',
           name: `Trailer de ${m.t}`,
+          description: `Trailer de ${m.t}.`,
           embedUrl: `https://www.youtube.com/embed/${m.trailer}`,
           thumbnailUrl: `https://i.ytimg.com/vi/${m.trailer}/hqdefault.jpg`,
         }
@@ -77,5 +103,21 @@ export function moviePageMetadata(m: Movie | null, id: string): Metadata {
       m.syn ||
       `Sessões, horários e trailer de ${m.t} nos cinemas perto de você.`,
     shareImage: m.backdrop || m.poster,
+    keywords: [
+      m.t,
+      `${m.t} horários`,
+      `${m.t} sessões`,
+      `${m.t} ingressos`,
+      `${m.t} trailer`,
+      ...genres(m),
+    ],
+    movie: {
+      actors: m.cast?.slice(0, 10),
+      directors: m.director ? [m.director] : undefined,
+      duration: durationSeconds(m.dur),
+      releaseDate: m.releaseDate || undefined,
+      tags: genres(m),
+      trailer: m.trailer,
+    },
   });
 }

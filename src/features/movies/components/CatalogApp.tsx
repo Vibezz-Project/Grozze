@@ -81,12 +81,16 @@ export function CatalogApp() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              data-track-search="catalog"
               placeholder="Buscar filme ou gênero"
               aria-label="Buscar filme ou gênero"
               className="min-w-0 w-full text-app-text border-0 outline-none bg-transparent text-base h-[50px] max-sm:h-[46px]"
             />
           </label>
-          <Rail className="flex-none w-auto max-sm:w-full">
+          <Rail
+            className="flex-none w-auto max-sm:w-full"
+            data-filter-group="status"
+          >
             {STATUS_OPTIONS.map(([value, label]) => (
               <Chip
                 key={value}
@@ -120,7 +124,11 @@ export function CatalogApp() {
             ))}
           </div>
         ) : cityMovieIds?.size === 0 ? null : list.length ? (
-          <div className="grid grid-cols-6 max-lg:grid-cols-5 max-md:grid-cols-4 max-sm:grid-cols-2 gap-x-4 gap-y-6 max-sm:gap-x-3.5 max-sm:gap-y-5.5">
+          <div
+            className="grid grid-cols-6 max-lg:grid-cols-5 max-md:grid-cols-4 max-sm:grid-cols-2 gap-x-4 gap-y-6 max-sm:gap-x-3.5 max-sm:gap-y-5.5"
+            data-list-id="catalog"
+            data-list-name="Filmes em cartaz"
+          >
             {list.map((film) => (
               <MovieCard key={film.id} m={film} />
             ))}

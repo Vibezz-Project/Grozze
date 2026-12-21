@@ -8,6 +8,11 @@ import { CatalogApp } from '@/features/movies';
 export const metadata: Metadata = pageMetadata({
   title: 'Filmes em cartaz',
   path: '/filmes',
+  keywords: [
+    'filmes em cartaz hoje',
+    'filmes no cinema',
+    'pré-venda de ingressos',
+  ],
   description:
     'Veja os filmes em cartaz e em pré-venda, filtre por gênero e encontre os horários das sessões nos cinemas perto de você.',
 });

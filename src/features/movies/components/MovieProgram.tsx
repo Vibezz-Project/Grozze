@@ -341,7 +341,7 @@ function FilterGroup({
     );
 
   return (
-    <div className="mb-5.5">
+    <div className="mb-5.5" data-filter-group={filterKey}>
       <h4 className="text-[11px] tracking-[0.1em] uppercase text-[#a7b3a9] m-0 mb-2">
         {label}
       </h4>
@@ -745,7 +745,7 @@ export function MovieProgram({
           onClear={clearFilters}
         />
         <div className="min-w-0">
-          <Rail aria-label="Datas de sessão">
+          <Rail aria-label="Datas de sessão" data-filter-group="date">
             {dates.map((date) => (
               <DateButton
                 key={date}

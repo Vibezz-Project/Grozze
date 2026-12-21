@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia de medição da Grozze: dataLayer, GTM e GA4</title>
+<style>
+@font-face {
+  font-family: 'Inter';
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+}
+@page { size: A4; margin: 18mm 17mm 20mm; }
+@page :first { margin: 0; }
+
+:root {
+  --ink: #111a14;
+  --muted: #56635a;
+  --line: #dfe5df;
+  --soft: #f4f7f2;
+  --lime: #c8ff39;
+  --green: #2f6b12;
+  --dark: #050807;
+  --blue: #1d4e89;
+  --blue-soft: #edf3fb;
+  --amber: #8a5a00;
+  --amber-soft: #fff6e0;
+  --red: #9b1c1c;
+  --red-soft: #fdeeee;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  color: var(--ink);
+  font-size: 9.7pt;
+  line-height: 1.48;
+  margin: 0;
+}
+h1, h2, h3, h4 { line-height: 1.2; letter-spacing: -0.015em; margin: 0; }
+h2 {
+  font-size: 20pt; font-weight: 800; margin: 0 0 3mm;
+  break-after: avoid;
+}
+h3 { font-size: 12.5pt; font-weight: 750; margin: 5mm 0 2mm; break-after: avoid; }
+h4 { font-size: 10.5pt; font-weight: 700; margin: 4mm 0 1.5mm; break-after: avoid; }
+p { margin: 0 0 2.6mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+li { margin-bottom: 0.8mm; }
+code {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 1.2mm;
+  white-space: nowrap;
+}
+pre {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 8.4pt; line-height: 1.5;
+  background: #0d1510; color: #e6efe7;
+  border-radius: 3mm; padding: 4mm 5mm; margin: 0 0 4mm;
+  white-space: pre-wrap; break-inside: avoid;
+}
+pre .k { color: var(--lime); }
+pre .c { color: #8fa192; }
+strong { font-weight: 700; }
+
+/* chapters */
+.chapter { break-before: page; }
+.kicker {
+  display: inline-block;
+  font-size: 8pt; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 2mm;
+}
+.lead { font-size: 11pt; color: var(--muted); margin-bottom: 4.5mm; }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 8.9pt; }
+th {
+  text-align: left; font-weight: 700; font-size: 8pt; letter-spacing: 0.03em;
+  background: var(--soft); border-bottom: 1.5px solid #c9d3c9; padding: 1.6mm 2.5mm;
+}
+td { border-bottom: 1px solid var(--line); padding: 1.5mm 2.5mm; vertical-align: top; }
+tr { break-inside: avoid; }
+td code { white-space: normal; word-break: break-word; }
+.ev { font-weight: 700; white-space: nowrap; }
+
+/* callouts */
+.box { border-radius: 3mm; padding: 3mm 4.5mm; margin: 0 0 3.5mm; break-inside: avoid; }
+.box > :last-child { margin-bottom: 0; }
+.box .t { font-weight: 800; display: block; margin-bottom: 1mm; }
+.tip { background: var(--blue-soft); border-left: 1.2mm solid var(--blue); }
+.tip .t { color: var(--blue); }
+.warn { background: var(--amber-soft); border-left: 1.2mm solid #e0a100; }
+.warn .t { color: var(--amber); }
+.danger { background: var(--red-soft); border-left: 1.2mm solid var(--red); }
+.danger .t { color: var(--red); }
+.ok { background: #effbe0; border-left: 1.2mm solid #6dbb16; }
+.ok .t { color: var(--green); }
+
+/* flow diagram */
+.flow { display: flex; align-items: stretch; gap: 0; margin: 4mm 0 6mm; break-inside: avoid; }
+.node {
+  flex: 1; border: 1.5px solid #c9d3c9; border-radius: 3mm; padding: 3mm 3mm 3.2mm;
+  background: #fff; text-align: center;
+}
+.node b { display: block; font-size: 10.5pt; margin-bottom: 1mm; }
+.node small { display: block; color: var(--muted); font-size: 8pt; line-height: 1.35; }
+.node.hl { background: var(--dark); color: #f2f6f1; border-color: var(--dark); }
+.node.hl small { color: #b7c3b9; }
+.node.hl b { color: var(--lime); }
+.arrow { width: 8mm; display: flex; align-items: center; justify-content: center; color: var(--green); font-weight: 800; font-size: 14pt; }
+
+/* steps */
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 4mm; }
+.steps > li {
+  counter-increment: s; position: relative; padding: 0 0 0 11mm; margin-bottom: 2.3mm; break-inside: avoid;
+}
+.steps > li::before {
+  content: counter(s); position: absolute; left: 0; top: -0.3mm;
+  width: 7mm; height: 7mm; border-radius: 50%;
+  background: var(--dark); color: var(--lime); font-weight: 800; font-size: 9pt;
+  display: flex; align-items: center; justify-content: center;
+}
+.path {
+  display: inline-block; font-size: 8.6pt; font-weight: 600; color: var(--blue);
+  background: var(--blue-soft); border-radius: 2mm; padding: 0.3mm 2mm;
+}
+
+/* checklist */
+.check { list-style: none; padding: 0; }
+.check li { padding-left: 7mm; position: relative; }
+.check li::before {
+  content: ''; position: absolute; left: 0; top: 0.9mm; width: 3.8mm; height: 3.8mm;
+  border: 1.5px solid #8a978c; border-radius: 1mm;
+}
+
+/* concept cards */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin-bottom: 4mm; }
+.card { border: 1px solid var(--line); border-radius: 3mm; padding: 3.5mm 4mm; break-inside: avoid; background: #fff; }
+.card b { display: block; font-size: 10.5pt; margin-bottom: 1mm; }
+.card p { font-size: 9pt; color: var(--muted); margin: 0; }
+.card .eg { margin-top: 1.5mm; font-size: 8.5pt; color: var(--ink); }
+
+/* cover */
+.cover {
+  height: 297mm; background: var(--dark); color: #f2f6f1;
+  padding: 26mm 22mm; display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.cover::after {
+  content: ''; position: absolute; right: -60mm; top: -50mm; width: 190mm; height: 190mm; border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,255,57,0.22), rgba(200,255,57,0) 65%);
+}
+.cover img { width: 62mm; position: relative; z-index: 1; }
+.cover h1 { font-size: 36pt; font-weight: 850; letter-spacing: -0.04em; line-height: 1.04; margin: 0 0 6mm; position: relative; z-index: 1; }
+.cover h1 span { color: var(--lime); }
+.cover .sub { font-size: 13pt; color: #b7c3b9; max-width: 150mm; position: relative; z-index: 1; }
+.cover .bar { width: 30mm; height: 2.5mm; border-radius: 2mm; background: var(--lime); margin: 9mm 0 0; }
+.cover .meta { font-size: 9pt; color: #8fa192; position: relative; z-index: 1; }
+.cover .meta b { color: #f2f6f1; }
+
+/* toc */
+.toc { list-style: none; padding: 0; margin: 0; }
+.toc li {
+  display: flex; gap: 4mm; align-items: baseline; padding: 2.6mm 0; border-bottom: 1px solid var(--line); margin: 0;
+}
+.toc .n { font-weight: 800; color: var(--green); width: 8mm; }
+.toc .d { color: var(--muted); font-size: 9pt; margin-left: auto; text-align: right; max-width: 85mm; }
+.who { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 7mm; }
+.who div { background: var(--soft); border-radius: 3mm; padding: 3.5mm; font-size: 9pt; }
+.who b { display: block; font-size: 10pt; margin-bottom: 1mm; }
+
+.cat { font-size: 8pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green); background: #effbe0; padding: 1.5mm 2.5mm !important; }
+.small { font-size: 8.6pt; color: var(--muted); }
+.nowrap { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- ============ CAPA ============ -->
+<section class="cover">
+  <img src="../../public/logo.png" alt="Grozze">
+  <div>
+    <h1>Guia de medição<br>do site <span>Grozze</span></h1>
+    <p class="sub">O que o site mede, como os dados chegam ao Google Analytics e o passo a passo para instalar tudo no Google Tag Manager.</p>
+    <div class="bar"></div>
+  </div>
+  <p class="meta"><b>dataLayer · Google Tag Manager · GA4</b><br>Container GTM-WZSJ4749 · Dezembro de 2026</p>
+</section>
+
+<!-- ============ SUMÁRIO ============ -->
+<section class="chapter">
+  <span class="kicker">Sumário</span>
+  <h2>O que tem neste guia</h2>
+  <ol class="toc">
+    <li><span class="n">1</span><b>Como funciona</b><span class="d">dataLayer, GTM e GA4 em 5 minutos</span></li>
+    <li><span class="n">2</span><b>Conceitos</b><span class="d">evento, parâmetro, tag, acionador, variável…</span></li>
+    <li><span class="n">3</span><b>O que o site mede</b><span class="d">todos os eventos, quando acontecem e o que levam</span></li>
+    <li><span class="n">4</span><b>Quem é o visitante</b><span class="d">contexto enviado em todo evento</span></li>
+    <li><span class="n">5</span><b>Privacidade e consentimento</b><span class="d">o que nunca é enviado e como o Consent Mode age</span></li>
+    <li><span class="n">6</span><b>Instalar no GTM</b><span class="d">importar o container pronto, passo a passo</span></li>
+    <li><span class="n">7</span><b>Montar à mão (alternativa)</b><span class="d">se a importação não funcionar</span></li>
+    <li><span class="n">8</span><b>Testar e publicar</b><span class="d">modo Visualizar, DebugView, checklist</span></li>
+    <li><span class="n">9</span><b>Configurar o GA4</b><span class="d">dimensões, eventos-chave, relatórios úteis</span></li>
+    <li><span class="n">10</span><b>Outras plataformas</b><span class="d">Meta, Google Ads, TikTok</span></li>
+    <li><span class="n">11</span><b>Problemas comuns</b><span class="d">sintoma → causa → solução</span></li>
+    <li><span class="n">12</span><b>Para quem desenvolve</b><span class="d">medir um componente novo sem código de evento</span></li>
+    <li><span class="n">13</span><b>Glossário</b><span class="d"></span></li>
+  </ol>
+  <div class="who">
+    <div><b>Marketing e produto</b>Capítulos 1 a 5, 9 e 10: entender o que é medido e onde ver.</div>
+    <div><b>Quem instala o GTM</b>Capítulos 6 a 9 e 11: do zero ao publicado em uma tarde.</div>
+    <div><b>Desenvolvimento</b>Capítulos 3, 5 e 12: como o código envia os eventos.</div>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 1</span>
+  <h2>Como funciona</h2>
+  <p class="lead">O site não fala direto com o Google Analytics. Ele anota o que acontece numa lista, o <strong>dataLayer</strong>, e o Google Tag Manager decide para onde cada anotação vai.</p>
+
+  <div class="flow">
+    <div class="node"><b>Visitante</b><small>clica em "Comprar", abre um trailer, filtra por IMAX…</small></div>
+    <div class="arrow">→</div>
+    <div class="node hl"><b>dataLayer</b><small>o site anota o evento e os detalhes: filme, cinema, horário</small></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>Google Tag Manager</b><small>lê a anotação e dispara as tags configuradas</small></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>GA4, Ads, Meta…</b><small>recebem os dados e montam os relatórios</small></div>
+  </div>
+
+  <h3>Por que essa divisão é boa</h3>
+  <ul>
+    <li><strong>O site só descreve o que aconteceu.</strong> Não sabe se existe GA4, Meta Pixel ou Google Ads. Isso fica no GTM.</li>
+    <li><strong>Mudar a medição não exige deploy.</strong> Novas tags, novas plataformas e ajustes são feitos no GTM e publicados na hora.</li>
+    <li><strong>Um evento serve a todas as ferramentas.</strong> O mesmo <code>ticket_click</code> vira evento no GA4, conversão no Google Ads e <code>InitiateCheckout</code> no Meta.</li>
+  </ul>
+
+  <h3>Como é uma anotação</h3>
+  <p>Quando alguém clica em "Comprar" numa sessão, o site executa algo assim:</p>
+<pre><span class="k">dataLayer</span>.push({
+  event: <span class="k">'ticket_click'</span>,        <span class="c">// o que aconteceu</span>
+  movie_title: 'Avatar 3',          <span class="c">// detalhes do que aconteceu</span>
+  cinema_name: 'Cinemark Eldorado',
+  city: 'São Paulo',
+  session_date: '2026-12-22',
+  session_time: '19:30',
+  session_format: 'IMAX 3D',
+  session_language: 'Legendado',
+  seller: 'Ingresso.com',
+  user_id: '8f1c2a…',               <span class="c">// quem é (id interno, nunca o e-mail)</span>
+  user_city: 'São Paulo',
+  user_favorite_genres: 'Ficção,Ação'
+})</pre>
+  <p>O GTM vê <code>event: 'ticket_click'</code>, procura as tags que devem disparar nesse evento e envia os detalhes para cada uma.</p>
+
+  <div class="tip box"><span class="t">Para lembrar</span>
+    <p><strong>Site → dataLayer → GTM → ferramentas.</strong> Se um dado não aparece no GA4, o caminho de investigação é sempre esse, na ordem: o site anotou? o GTM leu? a tag disparou? o GA4 recebeu?</p>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 2</span>
+  <h2>Conceitos em uma página</h2>
+  <p class="lead">Oito palavras que aparecem em todo o guia.</p>
+  <div class="grid2">
+    <div class="card"><b>Evento</b><p>Algo que aconteceu no site.</p><p class="eg"><code>page_view</code>, <code>ticket_click</code>, <code>search</code></p></div>
+    <div class="card"><b>Parâmetro</b><p>Um detalhe do evento.</p><p class="eg"><code>movie_title: 'Avatar 3'</code></p></div>
+    <div class="card"><b>Propriedade do usuário</b><p>Algo sobre a pessoa, que vale para todos os eventos dela.</p><p class="eg"><code>user_city: 'São Paulo'</code></p></div>
+    <div class="card"><b>Variável (GTM)</b><p>Como o GTM lê um valor do dataLayer. Uma por parâmetro.</p><p class="eg"><code>DLV - movie_title</code></p></div>
+    <div class="card"><b>Acionador (GTM)</b><p>A regra de "quando disparar".</p><p class="eg">"quando o evento for <code>page_view</code>"</p></div>
+    <div class="card"><b>Tag (GTM)</b><p>O que fazer quando o acionador bate: enviar ao GA4, ao Meta…</p><p class="eg"><code>GA4 - eventos</code></p></div>
+    <div class="card"><b>Dimensão personalizada (GA4)</b><p>Registrar um parâmetro no GA4 para ele aparecer nos relatórios.</p><p class="eg">sem isso, <code>movie_title</code> chega mas não aparece</p></div>
+    <div class="card"><b>Evento-chave (GA4)</b><p>Um evento marcado como conversão, o que importa para o negócio.</p><p class="eg"><code>ticket_click</code>, <code>sign_up</code></p></div>
+  </div>
+
+  <h3>Ecommerce no GA4 (mesmo sem vender nada)</h3>
+  <p>O GA4 tem relatórios prontos para <strong>listas de itens</strong> e <strong>banners</strong>: que item foi visto, em que lista, em que posição, e qual foi clicado. A Grozze usa esse formato para filmes e cinemas, tratando cada filme como um "item". Assim, sem configurar nada além do envio, o GA4 responde perguntas como <em>"o 3º filme do Top 10 recebe mais cliques que o 1º?"</em>.</p>
+
+  <div class="ok box"><span class="t">Resumindo</span>
+    <p>O site cria <strong>eventos com parâmetros</strong>. No GTM, <strong>variáveis</strong> leem os parâmetros, <strong>acionadores</strong> decidem quando e <strong>tags</strong> enviam. No GA4, <strong>dimensões</strong> tornam os parâmetros visíveis e <strong>eventos-chave</strong> marcam o que é conversão.</p>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 3</span>
+  <h2>O que o site mede</h2>
+  <p class="lead">Todos os eventos, agrupados pela pergunta que respondem. ⭐ marca a conversão principal; 🛒 marca eventos no formato de ecommerce do GA4.</p>
+
+  <table>
+    <thead><tr><th style="width:27%">Evento</th><th style="width:36%">Quando acontece</th><th>Principais parâmetros</th></tr></thead>
+    <tbody>
+      <tr><td colspan="3" class="cat">O que a pessoa vê</td></tr>
+      <tr><td class="ev">page_view</td><td>Cada página aberta, inclusive ao navegar sem recarregar</td><td><code>page_title</code>, <code>page_type</code> (home, movie, cinema…), <code>content_id</code></td></tr>
+      <tr><td class="ev">view_item_list 🛒</td><td>Uma lista de filmes, cinemas ou notícias aparece na tela</td><td><code>item_list_id</code>, <code>item_list_name</code>, <code>item_count</code> + itens</td></tr>
+      <tr><td class="ev">view_promotion 🛒</td><td>Um slide do banner da home aparece</td><td><code>promotion_name</code> (filme), <code>creative_slot</code> (posição)</td></tr>
+      <tr><td class="ev">scroll_depth</td><td>Rolou 25, 50, 75 e 90% da página</td><td><code>percent_scrolled</code></td></tr>
+      <tr><td class="ev">dialog_open</td><td>Abriu uma janela: busca, localização, preços, login, sessão…</td><td><code>dialog_id</code>, <code>content_id</code></td></tr>
+
+      <tr><td colspan="3" class="cat">O que a pessoa procura</td></tr>
+      <tr><td class="ev">search</td><td>Digitou numa busca e parou por 1 segundo</td><td><code>search_term</code>, <code>search_scope</code> (site, catalog, cinemas, calendar)</td></tr>
+      <tr><td class="ev">filter_select</td><td>Escolheu um filtro: data, IMAX, legendado, cinema, status, ano, mês</td><td><code>filter_type</code>, <code>filter_value</code>, <code>filter_state</code> (on/off)</td></tr>
+      <tr><td class="ev">location_select</td><td>Escolheu cidade ou permitiu a geolocalização</td><td><code>method</code>, <code>city</code>, <code>uf</code></td></tr>
+
+      <tr><td colspan="3" class="cat">O que a pessoa escolhe</td></tr>
+      <tr><td class="ev">select_item 🛒</td><td>Clicou num filme, cinema ou notícia de uma lista</td><td><code>item_list_id</code>, <code>item_name</code>, <code>index</code> (posição)</td></tr>
+      <tr><td class="ev">select_promotion 🛒</td><td>Clicou no banner da home</td><td><code>promotion_name</code>, <code>cta</code> (title, buy, trailer)</td></tr>
+      <tr><td class="ev">trailer_play</td><td>Abriu um trailer</td><td><code>movie_title</code>, <code>video_id</code></td></tr>
+      <tr><td class="ev">select_session</td><td>Abriu a confirmação de uma sessão</td><td>filme, cinema, cidade, data, hora, formato, idioma, vendedor</td></tr>
+      <tr><td class="ev">ticket_click ⭐</td><td>Clicou em "Comprar" e foi para o site de venda</td><td>os de <code>select_session</code> + <code>outbound_url</code></td></tr>
+
+      <tr><td colspan="3" class="cat">Relacionamento</td></tr>
+      <tr><td class="ev">favorite_add / favorite_remove</td><td>Salvou ou removeu um filme ou cinema</td><td><code>content_type</code>, título, gênero ou rede, cidade</td></tr>
+      <tr><td class="ev">share</td><td>Compartilhou um filme, cinema ou notícia</td><td><code>method</code> (native, copy_link), <code>content_type</code></td></tr>
+      <tr><td class="ev">sign_up / login / logout</td><td>Criou conta, entrou, saiu</td><td><code>method</code></td></tr>
+      <tr><td class="ev">generate_lead</td><td>Enviou newsletter, contato ou cadastro</td><td><code>lead_source</code>, <code>marketing_consent</code></td></tr>
+      <tr><td class="ev">profile_update</td><td>Salvou preferências, nome, avatar, senha ou desconectou aparelhos</td><td><code>field</code></td></tr>
+      <tr><td class="ev">password_reset_request / password_reset</td><td>Pediu link de nova senha / criou a nova senha</td><td>–</td></tr>
+      <tr><td class="ev">cookie_consent</td><td>Aceitou ou recusou cookies opcionais</td><td><code>consent_optional</code></td></tr>
+
+      <tr><td colspan="3" class="cat">Navegação e saídas</td></tr>
+      <tr><td class="ev">nav_click</td><td>Clicou no topo, rodapé, menu ou barra inferior</td><td><code>nav_area</code>, <code>link_text</code></td></tr>
+      <tr><td class="ev">click_outbound</td><td>Foi para outro site: site do cinema, redes sociais…</td><td><code>link_domain</code>, <code>link_url</code></td></tr>
+      <tr><td class="ev">contact_click</td><td>Clicou num telefone ou e-mail</td><td><code>method</code> (phone, email)</td></tr>
+      <tr><td class="ev">calendar_action</td><td>"Semana atual" ou exportou a planilha no calendário</td><td><code>action</code></td></tr>
+
+      <tr><td colspan="3" class="cat">Problemas</td></tr>
+      <tr><td class="ev">page_not_found</td><td>Abriu um endereço que não existe</td><td><code>page_path</code>, <code>page_referrer</code></td></tr>
+      <tr><td class="ev">app_error</td><td>Algo falhou: dados não carregaram ou formulário recusado</td><td><code>error_type</code>, <code>error_context</code>, <code>error_status</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Onde ficam as listas</h3>
+  <table>
+    <thead><tr><th style="width:32%">Página</th><th>Listas (<code>item_list_id</code>)</th></tr></thead>
+    <tbody>
+      <tr><td>Home</td><td><code>nearby</code> Perto de você · <code>presale</code> · <code>top10</code> · <code>lastchance</code> · <code>future</code> O que vem aí · <code>home_favorite_cinemas</code> · <code>news_latest</code></td></tr>
+      <tr><td>Filmes / Em breve</td><td><code>catalog</code> · <code>coming_soon</code></td></tr>
+      <tr><td>Cinemas / página do cinema</td><td><code>cinemas</code> (ou <code>cinema_search</code> durante a busca) · <code>cinema_program</code></td></tr>
+      <tr><td>Notícias</td><td><code>news</code> · <code>news_{distribuidora}</code></td></tr>
+      <tr><td>Busca do topo</td><td><code>search_results</code> (só cliques, para não contar uma visualização a cada letra)</td></tr>
+      <tr><td>Minha Grozze</td><td><code>account_favorite_movies</code> · <code>account_favorite_cinemas</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Links de compra com UTM</h3>
+  <p>Todo link "Comprar" sai com <code>utm_source=grozze</code>, <code>utm_medium=referral</code>, <code>utm_campaign=sessao</code> e <code>utm_content</code> igual ao id do filme. Assim, o site de venda consegue ver quantas vendas vieram da Grozze. Se o parceiro devolver um relatório de vendas, dá para importar a receita no GA4 e cruzar com os <code>ticket_click</code>.</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 4</span>
+  <h2>Quem é o visitante</h2>
+  <p class="lead">Além dos detalhes do evento, <strong>todo</strong> evento leva o contexto da pessoa no momento: onde está, do que gosta e o que já favoritou.</p>
+  <table>
+    <thead><tr><th style="width:34%">Parâmetro</th><th style="width:22%">Exemplo</th><th>Para que serve</th></tr></thead>
+    <tbody>
+      <tr><td><code>user_id</code></td><td>8f1c2a…</td><td>Juntar as visitas da mesma conta em celular e computador. É o id interno, <strong>nunca o e-mail</strong>.</td></tr>
+      <tr><td><code>user_logged_in</code></td><td>true</td><td>Comparar quem tem conta com quem não tem.</td></tr>
+      <tr><td><code>user_role</code></td><td>user / admin</td><td>Tirar a equipe dos relatórios.</td></tr>
+      <tr><td><code>user_city</code> / <code>user_uf</code></td><td>São Paulo / SP</td><td>Resultados por cidade.</td></tr>
+      <tr><td><code>user_location_method</code></td><td>manual / geolocation</td><td>Quantos permitem a localização.</td></tr>
+      <tr><td><code>user_favorite_genres</code></td><td>Drama,Terror</td><td>Gêneros escolhidos no cadastro.</td></tr>
+      <tr><td><code>user_language_preference</code></td><td>Legendado</td><td>Preferência de idioma.</td></tr>
+      <tr><td><code>user_format_preference</code></td><td>IMAX</td><td>Preferência de formato.</td></tr>
+      <tr><td><code>user_favorite_movies</code> / <code>_count</code></td><td>23628,23701 / 2</td><td>Filmes favoritados (ids e quantidade).</td></tr>
+      <tr><td><code>user_favorite_cinemas</code> / <code>_count</code></td><td>1234,987 / 2</td><td>Cinemas favoritados (ids e quantidade).</td></tr>
+      <tr><td><code>page_type</code></td><td>movie</td><td>Em que tipo de página o evento aconteceu.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn box"><span class="t">Limites do GA4 que mudaram o desenho</span>
+    <ul>
+      <li><strong>No máximo 25 parâmetros por evento.</strong> Por isso o contexto vai ao GA4 como <em>propriedade do usuário</em>, e não repetido como parâmetro. Só o <code>user_id</code> segue em cada evento. O maior evento, <code>ticket_click</code>, envia 17 parâmetros.</li>
+      <li><strong>Propriedades do usuário têm até 36 caracteres.</strong> Muitos gêneros chegam cortados.</li>
+      <li><strong>As listas de ids de favoritos não vão para o GA4</strong>: seriam cortadas. No GA4 use as contagens (<code>_count</code>). As listas completas ficam no dataLayer para ferramentas sem esse limite (BigQuery, CRM).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 5</span>
+  <h2>Privacidade e consentimento</h2>
+  <p class="lead">O site mede bastante, mas com regras fixas.</p>
+
+  <div class="danger box"><span class="t">Nunca vai para o dataLayer</span>
+    <p>Nome, e-mail, telefone ou senha. A pessoa logada é identificada só pelo id interno da conta. Mensagens de erro passam por um filtro que troca qualquer coisa parecida com e-mail por <code>[e-mail]</code>.</p>
+  </div>
+
+  <h3>Como o Consent Mode funciona aqui</h3>
+  <ol class="steps">
+    <li><strong>Antes de tudo carregar</strong>, o site diz ao Google: medição e publicidade <em>negadas</em>.</li>
+    <li>Se a pessoa já tinha aceitado os cookies opcionais numa visita anterior, a permissão é <em>concedida</em> na hora, e a primeira página já é medida.</li>
+    <li>Quando ela aceita ou recusa no banner (ou depois, nas preferências), o site atualiza a permissão e envia o evento <code>cookie_consent</code>.</li>
+    <li>Os eventos <strong>sempre</strong> vão para o dataLayer. Quem decide o que fazer é a tag: as do Google, sem permissão, mandam só sinais sem cookie (o GA4 usa isso para modelar os números).</li>
+  </ol>
+
+  <div class="warn box"><span class="t">Atenção com ferramentas que não são do Google</span>
+    <p>Meta Pixel, TikTok e similares <strong>não</strong> seguem o Consent Mode sozinhos. Em cada tag dessas, no GTM: <span class="path">Configurações avançadas → Configurações de consentimento → Exigir consentimento adicional → ad_storage</span>.</p>
+  </div>
+
+  <h3>Política de privacidade</h3>
+  <p>A página <code>/privacidade</code> ganhou a seção <strong>"Medição de audiência"</strong>, que explica o que é medido, o envio do id interno da conta e a marcação UTM nos links de compra.</p>
+  <div class="warn box"><span class="t">Pendência jurídica</span>
+    <p>A seção "Dados armazenados" ainda diz que nada fica em servidor, o que deixou de valer com a API de contas. Precisa ser revisada por quem responde pela política.</p>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 6</span>
+  <h2>Instalar no GTM: importar o container pronto</h2>
+  <p class="lead">O jeito mais rápido. O arquivo <code>docs/gtm/grozze-container.json</code> traz tudo montado: 4 tags, 6 acionadores e 72 variáveis.</p>
+
+  <h3>Antes de começar (no GA4)</h3>
+  <ol class="steps">
+    <li>Crie a propriedade GA4, se ainda não existir.<br><span class="path">analytics.google.com → Admin → Criar → Propriedade</span><br>Fuso <code>America/Sao_Paulo</code>, moeda <code>BRL</code>.</li>
+    <li>Crie um <strong>fluxo de dados Web</strong> com o domínio do site e copie o <strong>ID da métrica</strong>, que começa com <code>G-</code>.</li>
+    <li>No fluxo de dados, abra <span class="path">Medição otimizada → engrenagem</span> e <strong>desligue</strong> os itens abaixo. O site já envia esses eventos, e com eles ligados os números contam em dobro:
+      <ul>
+        <li>Visualizações de página → avançado → "Mudanças no histórico do navegador"</li>
+        <li>Rolagens</li>
+        <li>Cliques de saída</li>
+        <li>Pesquisa no site</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h3>Importação</h3>
+  <ol class="steps">
+    <li>Abra <span class="path">tagmanager.google.com → container GTM-WZSJ4749 → Administrador → Importar container</span>.</li>
+    <li>Escolha o arquivo <code>docs/gtm/grozze-container.json</code> do projeto.</li>
+    <li>Espaço de trabalho: <strong>Novo</strong>, com o nome <code>Medição Grozze</code>.</li>
+    <li>Opção: <strong>Mesclar</strong> → <strong>Renomear tags, acionadores e variáveis conflitantes</strong>. Assim nada do que já existe é apagado.</li>
+    <li>Confira o resumo (devem aparecer só itens novos) e clique em <strong>Confirmar</strong>. Se o GTM recusar o arquivo (o formato de exportação muda de tempos em tempos), monte à mão pelo Capítulo 7: são os mesmos itens.</li>
+    <li>Em <span class="path">Variáveis</span>, abra <code>GA4 - Measurement ID</code> e troque <code>G-XXXXXXXXXX</code> pelo seu ID. Salve.</li>
+    <li>Se o container já tinha uma tag do GA4 antiga, <strong>pause-a</strong> para não medir em dobro.</li>
+    <li>Siga para o <strong>Capítulo 8: Testar e publicar</strong>.</li>
+  </ol>
+
+  <div class="tip box"><span class="t">O que foi importado</span>
+    <table style="margin:1mm 0 0">
+      <tbody>
+        <tr><td style="width:38%"><b>GA4 - Tag do Google</b></td><td>Carrega o GA4 em todas as páginas, com <code>send_page_view = false</code> (o site envia o próprio).</td></tr>
+        <tr><td><b>GA4 - page_view</b></td><td>Cada página vista.</td></tr>
+        <tr><td><b>GA4 - eventos</b></td><td>Todos os outros eventos, com o mesmo nome que vem do site.</td></tr>
+        <tr><td><b>GA4 - ecommerce (listas e banners)</b></td><td>Listas, cliques em itens e banner, com os itens.</td></tr>
+        <tr><td><b>CE - ticket_click, sign_up, generate_lead</b></td><td>Acionadores prontos para Google Ads e Meta (Capítulo 10).</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 7</span>
+  <h2>Montar à mão (alternativa)</h2>
+  <p class="lead">Só se a importação não funcionar. Leva cerca de uma hora, quase toda criando variáveis.</p>
+
+  <h3>Passo 1: variáveis</h3>
+  <ol class="steps">
+    <li><span class="path">Variáveis → Variáveis definidas pelo usuário → Nova → Constante</span>: nome <code>GA4 - Measurement ID</code>, valor <code>G-…</code>.</li>
+    <li>Para <strong>cada</strong> parâmetro do Capítulo 3 e do Capítulo 4: <span class="path">Nova → Variável da camada de dados</span>, versão 2, nome <code>DLV - movie_title</code> lendo <code>movie_title</code> (e assim por diante).</li>
+    <li>Em <span class="path">Variáveis integradas → Configurar</span>, deixe marcada <strong>Event</strong>.</li>
+  </ol>
+
+  <h3>Passo 2: acionadores (tipo "Evento personalizado")</h3>
+  <table>
+    <thead><tr><th style="width:30%">Nome</th><th>Nome do evento</th><th style="width:11%">Regex?</th></tr></thead>
+    <tbody>
+      <tr><td>CE - page_view</td><td><code>page_view</code></td><td>não</td></tr>
+      <tr><td>CE - eventos Grozze</td><td class="small" style="word-break:break-all">^(search|select_session|ticket_click|trailer_play|favorite_add|favorite_remove|location_select|login|sign_up|logout|generate_lead|cookie_consent|share|dialog_open|filter_select|nav_click|click_outbound|contact_click|scroll_depth|page_not_found|app_error|profile_update|password_reset_request|password_reset|calendar_action)$</td><td><b>sim</b></td></tr>
+      <tr><td>CE - ecommerce Grozze</td><td class="small">^(view_item_list|select_item|view_promotion|select_promotion)$</td><td><b>sim</b></td></tr>
+      <tr><td>CE - ticket_click / sign_up / generate_lead</td><td>o nome do evento</td><td>não</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Passo 3: tags</h3>
+  <table>
+    <thead><tr><th style="width:24%">Tag</th><th>Configuração</th><th style="width:22%">Acionador</th></tr></thead>
+    <tbody>
+      <tr><td><b>GA4 - Tag do Google</b></td><td>Tipo <em>Tag do Google</em>, ID <code>{{GA4 - Measurement ID}}</code>, parâmetro de configuração <code>send_page_view</code> = <code>false</code></td><td>Initialization - All Pages</td></tr>
+      <tr><td><b>GA4 - page_view</b></td><td>Tipo <em>Evento do GA4</em>, nome <code>page_view</code>; parâmetros <code>user_id</code>, <code>page_location</code>, <code>page_title</code>, <code>page_type</code>, <code>content_id</code></td><td>CE - page_view</td></tr>
+      <tr><td><b>GA4 - eventos</b></td><td>Evento do GA4, nome <code>{{Event}}</code>; todos os parâmetros dos Capítulos 3 e 4, exceto os de listas e banners</td><td>CE - eventos Grozze</td></tr>
+      <tr><td><b>GA4 - ecommerce</b></td><td>Evento do GA4, nome <code>{{Event}}</code>; <em>Enviar dados de comércio eletrônico</em> marcado, origem <em>Camada de dados</em>; parâmetros de listas e banners</td><td>CE - ecommerce Grozze</td></tr>
+    </tbody>
+  </table>
+  <p>Nas três tags de evento, em <strong>Propriedades do usuário</strong>, adicione: <code>user_logged_in</code>, <code>user_role</code>, <code>user_city</code>, <code>user_uf</code>, <code>user_location_method</code>, <code>user_favorite_genres</code>, <code>user_language_preference</code>, <code>user_format_preference</code>, <code>user_favorite_movies_count</code>, <code>user_favorite_cinemas_count</code>.</p>
+  <p class="small">A tag de eventos lista mais de 25 parâmetros, e tudo bem: cada evento só preenche os seus, e os vazios não são enviados. O limite do GA4 vale para o que cada evento envia.</p>
+
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 8</span>
+  <h2>Testar e publicar</h2>
+  <p class="lead">Nunca publique sem ver os eventos chegando. O modo Visualizar mostra tudo em tempo real.</p>
+
+  <h3>Testar com o modo Visualizar</h3>
+  <ol class="steps">
+    <li>No GTM, clique em <strong>Visualizar</strong> (canto superior direito), digite o endereço do site e clique em <strong>Connect</strong>. O site abre numa aba conectada ao Tag Assistant.</li>
+    <li>No site, faça o roteiro de teste abaixo.</li>
+    <li>No Tag Assistant, clique em cada evento na coluna da esquerda e confira:
+      <ul>
+        <li>aba <strong>Tags</strong>: disparou a tag certa?</li>
+        <li>aba <strong>Camada de dados</strong>: os valores estão certos e nenhum parâmetro "sobrou" do evento anterior?</li>
+      </ul>
+    </li>
+    <li>No GA4, abra <span class="path">Admin → DebugView</span>: os eventos chegam em segundos.</li>
+  </ol>
+
+  <h3>Roteiro de teste</h3>
+  <ul class="check">
+    <li>Aceitar os cookies → <code>cookie_consent</code></li>
+    <li>Abrir a home e rolar até as listas → <code>page_view</code>, <code>view_item_list</code>, <code>view_promotion</code>, <code>scroll_depth</code></li>
+    <li>Clicar num filme do "Top 10" → <code>select_item</code> com a posição, depois <code>page_view</code> do filme</li>
+    <li>Abrir o trailer → <code>dialog_open</code> e <code>trailer_play</code></li>
+    <li>Filtrar por data e por "Legendado" → <code>filter_select</code></li>
+    <li>Abrir uma sessão e clicar em "Comprar" → <code>select_session</code> e <code>ticket_click</code> (o link deve ter <code>utm_source=grozze</code>)</li>
+    <li>Buscar algo no topo → <code>dialog_open</code> e <code>search</code></li>
+    <li>Entrar na conta e favoritar um filme → <code>login</code>, <code>favorite_add</code>, e o <code>user_id</code> passa a aparecer</li>
+    <li>Compartilhar a página do filme → <code>share</code></li>
+    <li>Clicar em "Site do cinema" na página de um cinema → <code>click_outbound</code></li>
+    <li>Abrir um endereço inexistente → <code>page_not_found</code></li>
+    <li>Numa janela anônima, recusar os cookies → os eventos continuam no dataLayer, e as tags do Google ficam com consentimento <em>denied</em></li>
+  </ul>
+
+  <div class="tip box"><span class="t">Atalho no console do navegador</span>
+    <p>Aperte F12, abra a aba Console e digite <code>dataLayer.filter(e =&gt; e.event)</code> para ver tudo o que o site enviou.</p>
+  </div>
+
+  <h3>Publicar</h3>
+  <ol class="steps">
+    <li>No GTM, clique em <strong>Enviar</strong>.</li>
+    <li>Nome da versão: <code>Medição Grozze v1</code>. Na descrição, diga o que entrou.</li>
+    <li><strong>Publicar</strong>. Vale na hora, sem deploy do site.</li>
+  </ol>
+  <div class="ok box"><span class="t">Deu errado depois de publicar?</span>
+    <p><span class="path">Versões → versão anterior → Publicar</span> desfaz em segundos.</p>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 9</span>
+  <h2>Configurar o GA4</h2>
+  <p class="lead">Faça logo após publicar: dimensões criadas depois não valem para dados antigos.</p>
+
+  <h3>1. Dimensões e métricas personalizadas</h3>
+  <p><span class="path">Admin → Definições personalizadas → Criar dimensão personalizada</span></p>
+  <table>
+    <thead><tr><th style="width:22%">Escopo</th><th>Parâmetros</th></tr></thead>
+    <tbody>
+      <tr><td><b>Evento</b></td><td><code>page_type</code> · <code>content_id</code> · <code>movie_title</code> · <code>movie_genre</code> · <code>movie_distributor</code> · <code>cinema_name</code> · <code>cinema_network</code> · <code>city</code> · <code>session_format</code> · <code>session_language</code> · <code>seller</code> · <code>lead_source</code> · <code>content_type</code> · <code>method</code> · <code>search_scope</code> · <code>cta</code> · <code>dialog_id</code> · <code>filter_type</code> · <code>filter_value</code> · <code>nav_area</code> · <code>link_domain</code> · <code>error_type</code> · <code>error_context</code> · <code>field</code></td></tr>
+      <tr><td><b>Usuário</b></td><td><code>user_logged_in</code> · <code>user_role</code> · <code>user_city</code> · <code>user_uf</code> · <code>user_location_method</code> · <code>user_favorite_genres</code> · <code>user_language_preference</code> · <code>user_format_preference</code></td></tr>
+      <tr><td><b>Métrica</b></td><td><code>percent_scrolled</code> (evento) · <code>user_favorite_movies_count</code> e <code>user_favorite_cinemas_count</code> (usuário)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2. Eventos-chave (conversões)</h3>
+  <p><span class="path">Admin → Eventos-chave → Novo evento-chave</span>: <code>ticket_click</code> (o principal), <code>sign_up</code>, <code>generate_lead</code>. (O GA4 gratuito permite 50 dimensões de evento e 25 de usuário; esta lista usa 24 e 8.)</p>
+
+  <h3>3. Identidade e dados</h3>
+  <p><span class="path">Admin → Identidade do relatório → Combinada</span> (usa o <code>user_id</code> para juntar aparelhos) · <span class="path">Admin → Retenção de dados</span>: 14 meses · nas análises, filtre <code>user_role ≠ admin</code> para tirar a equipe.</p>
+
+  <h3>4. Perguntas que o GA4 passa a responder</h3>
+  <table>
+    <thead><tr><th style="width:45%">Pergunta</th><th>Onde olhar</th></tr></thead>
+    <tbody>
+      <tr><td>Quantos cliques para comprar por semana, por filme e por cinema?</td><td>Relatório de eventos → <code>ticket_click</code> × <code>movie_title</code> / <code>cinema_name</code></td></tr>
+      <tr><td>Quantas pessoas que abrem um filme chegam a clicar em comprar?</td><td>Explorar → Funil: <code>page_view</code> (movie) → <code>select_session</code> → <code>ticket_click</code></td></tr>
+      <tr><td>Qual slide do banner funciona melhor?</td><td>Monetização → Promoções</td></tr>
+      <tr><td>Qual lista da home leva mais cliques, e em que posição?</td><td>Monetização → Compras de ecommerce, dimensão <em>Nome da lista de itens</em></td></tr>
+      <tr><td>IMAX ou 2D? Dublado ou legendado?</td><td><code>filter_select</code> × <code>filter_value</code>; <code>ticket_click</code> × <code>session_format</code></td></tr>
+      <tr><td>O que as pessoas buscam e não encontram?</td><td><code>search</code> × <code>search_term</code></td></tr>
+      <tr><td>O que está quebrando para o visitante?</td><td><code>app_error</code> × <code>error_context</code>; <code>page_not_found</code> × <code>page_referrer</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 10</span>
+  <h2>Outras plataformas</h2>
+  <p class="lead">Com os acionadores prontos, ligar Google Ads, Meta ou TikTok é só criar a tag e escolher o acionador.</p>
+  <table>
+    <thead><tr><th>Evento Grozze</th><th>Meta Pixel</th><th>Google Ads</th><th>TikTok</th></tr></thead>
+    <tbody>
+      <tr><td><code>ticket_click</code></td><td>InitiateCheckout</td><td>conversão "Clique em comprar"</td><td>InitiateCheckout</td></tr>
+      <tr><td><code>sign_up</code></td><td>CompleteRegistration</td><td>conversão</td><td>CompleteRegistration</td></tr>
+      <tr><td><code>generate_lead</code></td><td>Lead</td><td>conversão</td><td>SubmitForm</td></tr>
+      <tr><td><code>trailer_play</code></td><td>ViewContent</td><td>–</td><td>ViewContent</td></tr>
+      <tr><td><code>search</code></td><td>Search</td><td>–</td><td>Search</td></tr>
+    </tbody>
+  </table>
+  <h3>Exemplo: conversão do Google Ads em "Comprar"</h3>
+  <ol class="steps">
+    <li>No Google Ads, crie uma ação de conversão do tipo <em>Site</em> e copie o <strong>ID</strong> e o <strong>rótulo</strong>.</li>
+    <li>No GTM: <span class="path">Tags → Nova → Acompanhamento de conversões do Google Ads</span>, cole ID e rótulo.</li>
+    <li>Acionador: <code>CE - ticket_click</code>.</li>
+    <li>Teste no modo Visualizar e publique.</li>
+  </ol>
+  <div class="warn box"><span class="t">Lembre do consentimento</span>
+    <p>Para Meta e TikTok: <span class="path">Configurações avançadas → Configurações de consentimento → Exigir consentimento adicional → ad_storage</span>.</p>
+  </div>
+
+  <h3 style="margin-top:9mm">Capítulo 11 · Problemas comuns</h3>
+  <table>
+    <thead><tr><th style="width:35%">Sintoma</th><th>Causa provável e solução</th></tr></thead>
+    <tbody>
+      <tr><td>Page views em dobro</td><td>"Mudanças no histórico do navegador" ligado no GA4, ou <code>send_page_view</code> não ficou <code>false</code> na Tag do Google.</td></tr>
+      <tr><td>Rolagens ou cliques de saída em dobro</td><td>"Rolagens" ou "Cliques de saída" ligados na Medição otimizada do GA4.</td></tr>
+      <tr><td>Nenhum evento chega ao GA4</td><td>ID errado em <code>GA4 - Measurement ID</code>, ou a versão não foi publicada.</td></tr>
+      <tr><td>Parâmetro chega mas não aparece nos relatórios</td><td>Falta criar a dimensão personalizada (Capítulo 9). Depois de criar, leva até 24 h.</td></tr>
+      <tr><td>Nome do evento aparece vazio</td><td>Variável integrada <strong>Event</strong> desmarcada.</td></tr>
+      <tr><td>Relatórios de listas e promoções vazios</td><td>"Enviar dados de comércio eletrônico" desmarcado na tag de ecommerce.</td></tr>
+      <tr><td><code>user_favorite_genres</code> cortado</td><td>Limite de 36 caracteres das propriedades do usuário no GA4. Esperado.</td></tr>
+      <tr><td>Quem recusa cookies "some"</td><td>Esperado: o Consent Mode manda só sinais sem cookie, e o GA4 modela esses números.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 12</span>
+  <h2>Para quem desenvolve</h2>
+  <p class="lead">A maior parte da medição sai de <strong>atributos no HTML</strong>. Um componente novo pode ser medido sem escrever código de evento.</p>
+
+  <h3>Onde está o código</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:44%"><code>src/shared/lib/analytics.ts</code></td><td><code>track()</code>, lista de eventos (<code>AnalyticsEvent</code>), <code>withUtm()</code>, bootstrap do GTM e Consent Mode</td></tr>
+      <tr><td><code>shell/components/InteractionTracker.tsx</code></td><td>escuta o site todo: listas, filtros, buscas, links, rolagem</td></tr>
+      <tr><td><code>shell/components/AnalyticsBridge.tsx</code></td><td>contexto do usuário e detalhes de filmes e cinemas por id</td></tr>
+      <tr><td><code>shell/components/PageViewTracker.tsx</code></td><td><code>page_view</code> a cada navegação</td></tr>
+      <tr><td><code>shared/api/QueryProvider.tsx</code></td><td>sucesso e erro de formulários (<code>meta.analytics</code>) e falhas de carregamento</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Atributos</h3>
+  <table>
+    <thead><tr><th style="width:40%">Atributo</th><th>Efeito</th></tr></thead>
+    <tbody>
+      <tr><td><code>data-list-id</code> + <code>data-list-name</code></td><td>no contêiner: <code>view_item_list</code> quando aparece; <code>select_item</code> no clique de um card</td></tr>
+      <tr><td><code>data-item-id</code>, <code>-name</code>, <code>-type</code>, <code>-category</code>, <code>-brand</code></td><td>em cada card (<code>MovieCard</code>, <code>CinemaCard</code> e <code>NewsCard</code> já têm)</td></tr>
+      <tr><td><code>data-list-view="off"</code></td><td>só cliques, sem visualização</td></tr>
+      <tr><td><code>data-filter-group="tipo"</code></td><td>em volta de botões com <code>aria-pressed</code> ou de um <code>&lt;select&gt;</code>: <code>filter_select</code></td></tr>
+      <tr><td><code>data-track-search="escopo"</code></td><td>num campo de texto: <code>search</code> ao parar de digitar</td></tr>
+      <tr><td><code>data-track="evento"</code> + <code>data-track-*</code></td><td>em qualquer elemento clicável: dispara o evento com os parâmetros</td></tr>
+      <tr><td><code>data-nav-area="nome"</code></td><td>define o <code>nav_area</code> dos links dentro dela</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Exemplos</h3>
+<pre><span class="c">// Medir uma lista nova: os cards já se descrevem, basta nomear a lista</span>
+&lt;div <span class="k">data-list-id</span>="estreias_da_semana" <span class="k">data-list-name</span>="Estreias da semana"&gt;
+  {movies.map((m) =&gt; &lt;MovieCard key={m.id} m={m} /&gt;)}
+&lt;/div&gt;
+
+<span class="c">// Um evento novo:</span>
+<span class="c">// 1. analytics.ts: acrescente o nome em AnalyticsEvent  → | 'download_poster'</span>
+<span class="c">// 2. no componente:</span>
+&lt;button <span class="k">data-track</span>="download_poster" <span class="k">data-track-movie-id</span>={m.id}&gt;Baixar pôster&lt;/button&gt;
+<span class="c">// 3. GTM: acrescente download_poster ao regex do acionador "CE - eventos Grozze"</span></pre>
+
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="chapter">
+  <span class="kicker">Capítulo 13</span>
+  <h2>Glossário</h2>
+  <table>
+    <tbody>
+      <tr><td style="width:30%"><b>Acionador</b></td><td>Regra do GTM que diz quando uma tag dispara.</td></tr>
+      <tr><td><b>Consent Mode</b></td><td>Mecanismo do Google que ajusta as tags conforme a permissão de cookies.</td></tr>
+      <tr><td><b>Container</b></td><td>O "projeto" do GTM do site (GTM-WZSJ4749), com tags, acionadores e variáveis.</td></tr>
+      <tr><td><b>dataLayer</b></td><td>Lista em que o site anota os eventos para o GTM ler.</td></tr>
+      <tr><td><b>DebugView</b></td><td>Tela do GA4 que mostra os eventos de quem está em modo de teste, em tempo real.</td></tr>
+      <tr><td><b>Dimensão personalizada</b></td><td>Parâmetro registrado no GA4 para aparecer nos relatórios.</td></tr>
+      <tr><td><b>Ecommerce (GA4)</b></td><td>Formato de eventos com itens; aqui usado para listas de filmes, cinemas e banners.</td></tr>
+      <tr><td><b>Evento-chave</b></td><td>Evento marcado como conversão no GA4.</td></tr>
+      <tr><td><b>ID da métrica</b></td><td>Código <code>G-…</code> que identifica a propriedade GA4.</td></tr>
+      <tr><td><b>Medição otimizada</b></td><td>Eventos automáticos do GA4. Parte foi desligada porque o site já envia versões melhores.</td></tr>
+      <tr><td><b>Parâmetro</b></td><td>Detalhe de um evento (<code>movie_title</code>, <code>city</code>…).</td></tr>
+      <tr><td><b>Propriedade do usuário</b></td><td>Característica da pessoa que vale para todos os eventos dela.</td></tr>
+      <tr><td><b>Tag</b></td><td>Ação do GTM: enviar um evento ao GA4, uma conversão ao Ads…</td></tr>
+      <tr><td><b>Tag Assistant / Visualizar</b></td><td>Modo de teste do GTM, que mostra cada evento e cada tag disparada.</td></tr>
+      <tr><td><b>user_id</b></td><td>Id interno da conta Grozze, usado para juntar aparelhos. Nunca o e-mail.</td></tr>
+      <tr><td><b>UTM</b></td><td>Marcação no link (<code>utm_source=grozze</code>) que diz ao site de destino de onde a visita veio.</td></tr>
+      <tr><td><b>Variável</b></td><td>No GTM, a forma de ler um valor do dataLayer.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="ok box" style="margin-top:8mm"><span class="t">Arquivos de referência no projeto</span>
+    <ul>
+      <li><code>docs/datalayer.md</code>: referência técnica completa de eventos e parâmetros</li>
+      <li><code>docs/gtm/passo-a-passo.md</code>: o passo a passo deste guia, em texto</li>
+      <li><code>docs/gtm/grozze-container.json</code>: container pronto para importar</li>
+      <li><code>docs/meta-tags.md</code>: meta tags e SEO do site</li>
+    </ul>
+  </div>
+</section>
+
+</body>
+</html>

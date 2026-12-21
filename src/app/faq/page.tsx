@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { pageMetadata } from '@/shared/lib/seo';
+import { faqJsonLd, pageMetadata } from '@/shared/lib/seo';
+import { JsonLd } from '@/shared/ui';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Perguntas frequentes',
@@ -38,24 +39,27 @@ const ITEMS: [string, string][] = [
 
 export default function Page() {
   return (
-    <div className="page pt-[120px] max-sm:pt-[101px] pb-13 min-h-[65vh]">
-      <article className="w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] mx-auto max-w-[860px]">
-        <h1 className="text-[46px] max-sm:text-[35px] leading-[1.1] -tracking-[0.045em] mb-5">
-          Perguntas frequentes
-        </h1>
-        <div className="divide-y divide-line">
-          {ITEMS.map(([question, answer]) => (
-            <details key={question} className="py-4.5">
-              <summary className="cursor-pointer text-xl py-2">
-                {question}
-              </summary>
-              <p className="text-[15px] text-[#c0cbc2] leading-relaxed mt-3">
-                {answer}
-              </p>
-            </details>
-          ))}
-        </div>
-      </article>
-    </div>
+    <>
+      <JsonLd data={faqJsonLd(ITEMS)} />
+      <div className="page pt-[120px] max-sm:pt-[101px] pb-13 min-h-[65vh]">
+        <article className="w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] mx-auto max-w-[860px]">
+          <h1 className="text-[46px] max-sm:text-[35px] leading-[1.1] -tracking-[0.045em] mb-5">
+            Perguntas frequentes
+          </h1>
+          <div className="divide-y divide-line">
+            {ITEMS.map(([question, answer]) => (
+              <details key={question} className="py-4.5">
+                <summary className="cursor-pointer text-xl py-2">
+                  {question}
+                </summary>
+                <p className="text-[15px] text-[#c0cbc2] leading-relaxed mt-3">
+                  {answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </article>
+      </div>
+    </>
   );
 }

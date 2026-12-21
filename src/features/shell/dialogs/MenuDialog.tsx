@@ -24,7 +24,7 @@ export function MenuDialog() {
   const accountAction = useAccountAction();
 
   return (
-    <div>
+    <div data-nav-area="menu">
       <div className="flex items-center gap-3 pt-1 pb-4.5">
         <Avatar size="large" />
         <div>
