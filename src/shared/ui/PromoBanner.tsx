@@ -53,7 +53,7 @@ export function PromoBanner({
       aria-label={`Publicidade: ${promo.sponsor}`}
       className={`w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] mx-auto ${compact ? 'pt-8 max-sm:pt-6' : 'py-8 max-sm:py-6'}`}
     >
-      <div className={compact ? 'max-w-[860px]' : undefined}>
+      <div className={compact ? 'max-w-[860px] mx-auto' : undefined}>
         <div className="text-[11px] uppercase tracking-[0.14em] text-faint mb-2">
           Publicidade · {promo.sponsor}
         </div>

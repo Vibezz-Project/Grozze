@@ -163,7 +163,7 @@ export const STUDIOS: Record<string, StudioConfig> = {
         desktop: {
           src: '/campanhas/keeta/delivery-horizontal.webp',
           width: 1200,
-          height: 607,
+          height: 599,
         },
         mobile: {
           src: '/campanhas/keeta/delivery-vertical.webp',
