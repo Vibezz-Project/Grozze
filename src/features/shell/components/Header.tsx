@@ -8,7 +8,7 @@ import { NAV, pathFor } from '../lib';
 import { activeRootFromPath, scopeFromPath } from '@/shared/lib/route';
 import { locationLabel } from '@/shared/lib/location';
 import { useAccountAction, Avatar } from '@/features/account';
-import { DISTRIBUTORS, studioTheme } from '@/entities/distributor';
+import { DISTRIBUTORS, studioLogo } from '@/entities/distributor';
 import { Icon } from '@/shared/ui';
 import Image from 'next/image';
 
@@ -20,7 +20,7 @@ const SCROLLED_THRESHOLD_PX = 4;
  * signature.
  */
 function HubBrand({ slug, name }: { slug: string; name?: string }) {
-  const logo = studioTheme(slug)?.logo;
+  const logo = studioLogo(slug);
   return (
     <div className="flex flex-col justify-center min-w-0 leading-tight">
       <Link
@@ -29,13 +29,17 @@ function HubBrand({ slug, name }: { slug: string; name?: string }) {
         aria-label={`${name || 'Distribuidora'}, início`}
       >
         {logo ? (
-          <Image
-            src={logo.src}
-            alt={name || ''}
-            width={logo.width}
-            height={logo.height}
-            className="h-8 w-auto"
-          />
+          <span className="flex items-center gap-2.5">
+            <Image
+              src={logo.src}
+              alt={logo.showName ? '' : name || ''}
+              width={logo.width}
+              height={logo.height}
+              unoptimized
+              className="h-8 max-w-[150px] w-auto object-contain brightness-0 invert"
+            />
+            {logo.showName && <span>{name || 'Distribuidora'}</span>}
+          </span>
         ) : (
           name || 'Distribuidora'
         )}

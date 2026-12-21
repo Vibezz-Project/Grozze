@@ -38,7 +38,7 @@ export interface StudioTheme {
    * Authorized logo for the header. Without it, the studio's name is
    * written in text (never an unofficial logo).
    */
-  logo?: { src: string; width: number; height: number };
+  logo?: { src: string; width: number; height: number; showName?: boolean };
   colors: {
     /** Buttons, links, badges, highlights (Grozze: lime). */
     accent: string;
@@ -66,6 +66,8 @@ export interface StudioTheme {
 }
 
 export interface StudioConfig {
+  /** Official / published brand mark used in the studio header. */
+  logo?: { src: string; width: number; height: number; showName?: boolean };
   theme?: StudioTheme;
   /**
    * Movie featured in the studio page hero. Default: the first movie in
@@ -91,6 +93,11 @@ export interface StudioConfig {
 
 /** Night-sky blues of the Disney identity, no lime anywhere. */
 const DISNEY_THEME: StudioTheme = {
+  logo: {
+    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Disney_wordmark.svg',
+    width: 700,
+    height: 294,
+  },
   colors: {
     accent: '#7cc8ff',
     accentHover: '#a8dcff',
@@ -129,7 +136,51 @@ export const STUDIOS: Record<string, StudioConfig> = {
       },
     },
   },
+  warner: {
+    logo: {
+      src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Warner_Bros._Pictures_2023_(Horizontal_Print).svg',
+      width: 512,
+      height: 123,
+    },
+  },
+  universal: {
+    logo: {
+      src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Universal_Pictures_2021_(Blue).svg',
+      width: 1000,
+      height: 614,
+    },
+  },
+  sony: {
+    logo: {
+      src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sony_Pictures_logo.svg',
+      width: 100,
+      height: 155,
+      showName: true,
+    },
+  },
+  paramount: {
+    logo: {
+      src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Paramount_Pictures_Wordmark.svg',
+      width: 1000,
+      height: 143,
+    },
+  },
+  paris: {
+    logo: {
+      src: 'https://www.parisfilmes.com.br/wp-content/themes/on-paris-filmes/images/logo-paris-desktop.png',
+      width: 512,
+      height: 128,
+    },
+  },
 };
+
+/** Logo image for a studio header, whether or not it has its own color theme. */
+export function studioLogo(
+  slug: string | null | undefined
+): StudioConfig['logo'] | StudioTheme['logo'] {
+  const config = studioConfig(slug);
+  return config.logo ?? config.theme?.logo;
+}
 
 export function studioConfig(slug: string | null | undefined): StudioConfig {
   return (slug && STUDIOS[slug]) || {};
