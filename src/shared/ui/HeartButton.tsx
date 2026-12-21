@@ -25,7 +25,7 @@ export function HeartButton({
   return (
     <button
       type="button"
-      className={`heart-btn w-[42px] h-[42px] rounded-full p-0 border border-line bg-[#0c130f] inline-grid place-items-center shrink-0 text-[#dce4dd] hover:border-lime/60 press ${
+      className={`heart-btn w-[42px] h-[42px] rounded-full p-0 border border-line bg-surface inline-grid place-items-center shrink-0 text-[#dce4dd] hover:border-lime/60 press ${
         isSaved ? 'bg-lime! border-lime! text-on-lime!' : ''
       } ${className}`}
       aria-pressed={isSaved}

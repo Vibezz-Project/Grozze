@@ -311,7 +311,7 @@ function FilterOptionButton({
       disabled={option.disabled}
       aria-pressed={option.active}
       onClick={onClick}
-      className={`press flex items-center justify-between gap-2.5 w-full text-left min-h-[41px] bg-[#0c110d] border border-line rounded-[11px] mb-1.5 px-3 py-2.5 text-[13px] text-[#cbd5cd] disabled:opacity-45 disabled:cursor-not-allowed ${
+      className={`press flex items-center justify-between gap-2.5 w-full text-left min-h-[41px] bg-surface border border-line rounded-[11px] mb-1.5 px-3 py-2.5 text-[13px] text-[#cbd5cd] disabled:opacity-45 disabled:cursor-not-allowed ${
         option.active ? 'bg-lime! text-on-lime! border-lime! font-bold!' : ''
       }`}
     >
@@ -376,7 +376,7 @@ function FilterGroup({
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Buscar cinema"
             autoComplete="off"
-            className="w-full min-h-[41px] bg-[#080e0a] border border-line rounded-[11px] pl-9 pr-3 py-2 text-[13px] max-sm:text-base text-white outline-none focus:border-lime/60 transition-colors placeholder:text-faint"
+            className="w-full min-h-[41px] bg-bg border border-line rounded-[11px] pl-9 pr-3 py-2 text-[13px] max-sm:text-base text-white outline-none focus:border-lime/60 transition-colors placeholder:text-faint"
           />
         </label>
       )}

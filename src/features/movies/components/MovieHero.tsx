@@ -86,7 +86,8 @@ export function MovieHero({
         className="absolute inset-0 -z-10"
         style={{
           background:
-            'linear-gradient(90deg, rgba(5,8,7,.94), rgba(5,8,7,.68) 43%, rgba(5,8,7,.12) 80%), linear-gradient(0deg, var(--color-bg) 1%, transparent 66%)',
+            // The page's own background (a studio's or the poster's colors)
+            'linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 94%, transparent), color-mix(in srgb, var(--color-bg) 68%, transparent) 43%, color-mix(in srgb, var(--color-bg) 12%, transparent) 80%), linear-gradient(0deg, var(--color-bg) 1%, transparent 66%)',
         }}
       />
       <div className="w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] mx-auto min-h-[650px] max-sm:min-h-[min(650px,calc(100svh-90px))] flex items-end pt-[174px] pb-[78px] max-sm:pt-[180px] max-sm:pb-6.5 max-sm:justify-center gap-12 max-md:gap-8">

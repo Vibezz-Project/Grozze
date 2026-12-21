@@ -22,8 +22,9 @@ export interface HeroArtSpec {
  * Background of a hero with campaign art, in place of `HeroBackdrop`: the
  * campaign color on every screen, the phone cut filling the hero on phones
  * and, with the `cover` layout, the desktop cut filling it on wider
- * screens. The `side` layout's picture is `HeroSideArt`, placed next to
- * the text by the hero itself.
+ * screens. With the `side` layout the art is also the hero's photo (in
+ * the page column, blurred on the sides, as on the home) and its framed
+ * picture is `HeroSideArt`, placed next to the text by the hero itself.
  */
 export function HeroArtBackground({
   art,
@@ -53,6 +54,35 @@ export function HeroArtBackground({
             className="object-cover"
             style={{ objectPosition: mobile.position || 'center' }}
           />
+        </div>
+      )}
+      {desktop.layout === 'side' && desktop.src && (
+        // The art as the hero's photo, like the home banner: inside the page
+        // column, its edges fading into a blurred, dimmed copy on the sides.
+        // Same file and size, so it is downloaded once.
+        <div className="max-sm:hidden absolute inset-0 opacity-70">
+          <RemoteImage
+            src={desktop.src}
+            alt=""
+            fill
+            sizes="(max-width: 1276px) 100vw, 1220px"
+            draggable={false}
+            aria-hidden
+            className="object-cover scale-110 blur-2xl opacity-60"
+            style={{ objectPosition: desktop.position || 'center 30%' }}
+          />
+          <div className="relative h-full mx-auto w-[min(1220px,calc(100%-56px))] [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+            <RemoteImage
+              src={desktop.src}
+              alt=""
+              fill
+              sizes="(max-width: 1276px) 100vw, 1220px"
+              draggable={false}
+              fetchPriority={priority ? 'high' : 'auto'}
+              className="object-cover"
+              style={{ objectPosition: desktop.position || 'center 30%' }}
+            />
+          </div>
         </div>
       )}
       {desktop.layout === 'cover' && desktop.src && (
