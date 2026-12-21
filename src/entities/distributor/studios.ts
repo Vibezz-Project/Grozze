@@ -89,6 +89,36 @@ export interface StudioConfig {
   art?: Record<string, StudioArt>;
   /** Crops of the featured movie's banner when it has no art of its own. */
   heroCrop?: { desktop?: string; mobile?: string };
+  /** Partner campaigns shown on the studio page and on movie pages. */
+  promos?: StudioPromo[];
+}
+
+/** One cut of a partner campaign piece (file in `public/`). */
+export interface PromoCut {
+  src: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * A partner campaign piece (e.g. a co-branded delivery ad), labeled as
+ * advertising. `id` is its gz `creative_id`.
+ */
+export interface StudioPromo {
+  id: string;
+  /** Advertiser, shown in the "Publicidade" label. */
+  sponsor: string;
+  /** What the piece says, for screen readers. */
+  alt: string;
+  desktop: PromoCut;
+  /** Vertical cut for phones. */
+  mobile: PromoCut;
+  /** Advertiser's page; without it the piece is not a link. */
+  href?: string;
+  /** Shown on the studio page. */
+  studioPage?: boolean;
+  /** Movie pages (catalog ids) that show it. */
+  films?: string[];
 }
 
 /** Night-sky blues of the Disney identity, no lime anywhere. */
@@ -124,6 +154,26 @@ export const STUDIOS: Record<string, StudioConfig> = {
     // Disney releases in `/movies/coming-soon` (checked on 2026-12-21)
     upcoming: ['22928', '22766', '23893', '21588'],
     previews: [],
+    promos: [
+      {
+        // Keeta × Vingadores: Doutor Destino ("Delivery que salva o dia")
+        id: 'keeta_delivery_vingadores',
+        sponsor: 'Keeta',
+        alt: 'Keeta e Vingadores: Doutor Destino. Delivery que salva o dia: chega em 28 minutos, em média.',
+        desktop: {
+          src: '/campanhas/keeta/delivery-horizontal.webp',
+          width: 1200,
+          height: 607,
+        },
+        mobile: {
+          src: '/campanhas/keeta/delivery-vertical.webp',
+          width: 335,
+          height: 597,
+        },
+        studioPage: true,
+        films: ['22941'],
+      },
+    ],
     art: {
       // Vingadores: Doutor Destino — campaign poster (gold tapestry, green cape)
       '22941': {
@@ -173,6 +223,17 @@ export const STUDIOS: Record<string, StudioConfig> = {
     },
   },
 };
+
+/** Partner pieces of a studio page, or of one of its movie pages. */
+export function studioPromos(
+  slug: string | null | undefined,
+  movieId?: string
+): StudioPromo[] {
+  if (!STUDIO_THEMES_ENABLED) return [];
+  return (studioConfig(slug).promos ?? []).filter((promo) =>
+    movieId ? promo.films?.includes(movieId) : promo.studioPage
+  );
+}
 
 /** Logo image for a studio header, whether or not it has its own color theme. */
 export function studioLogo(

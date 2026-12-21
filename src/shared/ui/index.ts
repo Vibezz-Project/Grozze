@@ -18,3 +18,4 @@ export * from './RemoteImage';
 export * from './HeroBackdrop';
 export * from './ShareButton';
 export * from './HeroArt';
+export * from './PromoBanner';

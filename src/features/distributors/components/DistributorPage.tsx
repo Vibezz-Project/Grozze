@@ -14,13 +14,20 @@ import {
 import {
   DISTRIBUTORS,
   studioConfig,
+  studioPromos,
   studioTheme,
 } from '@/entities/distributor';
 import { STUDIO_THEMES_ENABLED } from '@/shared/lib/features';
 import { useAppStore } from '@/shared/store';
 import { MovieMeta, MovieSection } from '@/features/movies';
 import { NewsSection, useNewsListQuery } from '@/features/news';
-import { Icon, NotFound, RemoteImage, TextLink } from '@/shared/ui';
+import {
+  Icon,
+  NotFound,
+  PromoBanner,
+  RemoteImage,
+  TextLink,
+} from '@/shared/ui';
 
 /** Earliest first: next session for pre-sales, release date otherwise. */
 function bySoonest(a: Movie, b: Movie) {
@@ -342,6 +349,9 @@ export function DistributorPage({ slug }: { slug: string }) {
         />
       )}
       <MovieSection title="Nos cinemas" list={inTheaters} scope={slug} />
+      {studioPromos(slug).map((promo) => (
+        <PromoBanner key={promo.id} promo={promo} placement="studio_promo" />
+      ))}
       <MovieSection
         title="Vem aí"
         eyebrow={hasPresale ? 'Pré-venda e próximos lançamentos' : undefined}

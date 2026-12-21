@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import { useAppStore } from '@/shared/store';
 import { movie, movieArt, movieHref } from '@/entities/movie';
 import { NewsSection, useNewsListQuery } from '@/features/news';
-import { NotFound } from '@/shared/ui';
+import { NotFound, PromoBanner } from '@/shared/ui';
+import { studioPromos } from '@/entities/distributor';
 import { MovieHero } from './MovieHero';
 import { MovieProgram } from './MovieProgram';
 
@@ -62,6 +63,16 @@ export function MoviePage({
   return (
     <>
       <MovieHero m={film} path={path} art={movieArt(film, scope)} />
+      {/* Partner piece of the studio's campaign, above the sessions */}
+      {studioPromos(scope, film.id).map((promo) => (
+        <PromoBanner
+          key={promo.id}
+          promo={promo}
+          placement="film_promo"
+          filmId={film.id}
+          compact
+        />
+      ))}
       <div className="w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] mx-auto">
         <MovieProgram m={film} scope={scope} />
       </div>
