@@ -1,6 +1,10 @@
 import { dateLabel, nowInSaoPaulo, validDate } from '@/shared/lib/date';
 import { normalize } from '@/shared/lib/text';
-import { distributorSlug } from '@/entities/distributor';
+import {
+  distributorName,
+  distributorSlug,
+  studioOfUpcoming,
+} from '@/entities/distributor';
 import { safeImage, videoId } from '@/shared/lib/media';
 import type { Movie, Showtime } from './types';
 import {
@@ -113,6 +117,7 @@ export function toMovie(m: ApiMovie): Movie {
     releaseDate,
     originalRelease: released,
     firstShowtime,
+    preRelease: day(m.pre_release_date),
     source: 'API do catálogo',
     poster,
     backdrop: catalogImage(asset('capa')?.image) || poster,
@@ -178,6 +183,16 @@ const fromComingSoon = (m: ApiComingSoonMovie): ApiMovie => ({
 });
 
 /**
+ * Coming-soon entries carry no distributor: a studio claims its releases in
+ * `STUDIOS[slug].upcoming`, so they show on its page and link through it.
+ */
+function withUpcomingStudio(m: Movie): Movie {
+  if (m.dist) return m;
+  const slug = studioOfUpcoming(m.id);
+  return slug ? { ...m, dist: slug, distLabel: distributorName(slug) } : m;
+}
+
+/**
  * `GET /api/movies/coming-soon` — the releases the coming-soon page lists,
  * sessions or not. `null` when the route fails: the page then falls back
  * to the upcoming movies `/movies` has.
@@ -188,7 +203,7 @@ export async function getComingSoonMovies(): Promise<Movie[] | null> {
     if (!res || !Array.isArray(res.movies)) return null;
     return res.movies
       .filter((m) => m.ID && m.TITULO)
-      .map((m) => toMovie(fromComingSoon(m)));
+      .map((m) => withUpcomingStudio(toMovie(fromComingSoon(m))));
   } catch {
     return null;
   }

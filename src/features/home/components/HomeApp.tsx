@@ -64,9 +64,9 @@ export function HomeApp() {
           <button
             type="button"
             onClick={() => openDialog('now')}
-            className="w-full border border-lime/32 rounded-app px-5.5 py-4.5 flex items-center gap-4.5 bg-gradient-to-r from-lime-soft to-[rgba(200,255,57,.015)] text-left max-sm:p-4 max-sm:rounded-2xl"
+            className="w-full border border-lime/32 rounded-app px-5.5 py-4.5 flex items-center gap-4.5 bg-gradient-to-r from-lime-soft to-lime/[1.5%] text-left max-sm:p-4 max-sm:rounded-2xl"
           >
-            <span className="bg-lime text-[#081004] w-[42px] h-[42px] rounded-full grid place-items-center shrink-0">
+            <span className="bg-lime text-on-lime w-[42px] h-[42px] rounded-full grid place-items-center shrink-0">
               <Icon name="clock" />
             </span>
             <span>

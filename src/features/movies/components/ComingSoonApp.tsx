@@ -121,7 +121,7 @@ export function ComingSoonApp() {
                 </p>
                 <div className="flex items-center gap-2.5 mt-4.5 flex-wrap">
                   <Link
-                    className="min-h-[46px] px-5 py-2.5 rounded-full bg-lime text-[#081004] font-extrabold inline-flex items-center gap-2 text-sm hover:bg-[#d5ff70] press"
+                    className="min-h-[46px] px-5 py-2.5 rounded-full bg-lime text-on-lime font-extrabold inline-flex items-center gap-2 text-sm hover:bg-lime-hover press"
                     href={movieHref(lead.id)}
                   >
                     Ver filme <Icon name="arrow" className="w-4 h-4" />

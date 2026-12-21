@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useAppStore } from '@/shared/store';
 import { CatalogGate } from '@/entities/catalog';
 import { FilmLoader } from '@/shared/ui';
+import type { AccountHubTab } from '@/features/account';
 import { DialogShell } from './DialogShell';
 
 /*
@@ -60,7 +61,7 @@ const LABELS: Record<string, string> = {
   now: 'Começando agora',
   search: 'Buscar',
   prices: 'Preços',
-  'account-hub': 'Conta neste hub',
+  'account-hub': 'Sua conta neste estúdio',
 };
 
 /** Length of the exit animations (`animate-*-out` in globals.css). */
@@ -144,7 +145,12 @@ export function DialogRoot() {
       content = <PricesDialog cinemaId={dialogProps.cinemaId as string} />;
       break;
     case 'account-hub':
-      content = <AccountHubDialog scope={dialogProps.scope as string} />;
+      content = (
+        <AccountHubDialog
+          scope={dialogProps.scope as string}
+          tab={dialogProps.tab as AccountHubTab | undefined}
+        />
+      );
       break;
     default:
       return null;

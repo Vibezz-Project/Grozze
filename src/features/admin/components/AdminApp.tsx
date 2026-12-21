@@ -584,7 +584,7 @@ export function AdminApp() {
               onClick={() => selectTab(value)}
               className={`border border-line bg-surface2 text-[#cbd5cd] rounded-full px-3.5 py-2 min-h-10 text-[13px] whitespace-nowrap shrink-0 ${
                 tab === value
-                  ? 'bg-lime! text-[#081004]! border-lime! font-bold!'
+                  ? 'bg-lime! text-on-lime! border-lime! font-bold!'
                   : ''
               }`}
             >

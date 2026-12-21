@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { registerCinemas } from '@/entities/cinema';
 import { CATALOG_CACHE_SECONDS } from '@/shared/api';
 import { getCinemaShowtimes } from './api';
@@ -14,7 +14,12 @@ import { registerMovies } from './model';
  * city lists, so it rarely costs a request to the catalog.
  */
 export function useCinemaProgram(cinemaId: string) {
-  return useQuery({
+  return useQuery(cinemaProgramQuery(cinemaId));
+}
+
+/** Query of `useCinemaProgram`, for lists of cinemas (`useQueries`). */
+export function cinemaProgramQuery(cinemaId: string) {
+  return queryOptions({
     queryKey: ['catalog', 'cinema-program', cinemaId],
     queryFn: async () => {
       const program = await getCinemaShowtimes(cinemaId);

@@ -63,9 +63,7 @@ export function CinemaPage({ id }: { id: string }) {
             onClick={toggleFavorite}
             aria-pressed={cinemaSaved}
             className={`min-h-[46px] px-5 py-2.5 rounded-full border border-line inline-flex items-center justify-center gap-2 text-sm font-semibold mt-4 max-sm:mt-4.5 ${
-              cinemaSaved
-                ? 'bg-lime! text-[#081004]! border-lime!'
-                : 'text-lime'
+              cinemaSaved ? 'bg-lime! text-on-lime! border-lime!' : 'text-lime'
             }`}
           >
             <Icon name="heart" />
@@ -76,7 +74,7 @@ export function CinemaPage({ id }: { id: string }) {
           <button
             type="button"
             onClick={() => openDialog('prices', { cinemaId: id })}
-            className="min-h-10 text-[13px] px-3.5 py-2 rounded-full bg-lime text-[#081004] font-extrabold"
+            className="min-h-10 text-[13px] px-3.5 py-2 rounded-full bg-lime text-on-lime font-extrabold"
           >
             Confira preços
           </button>

@@ -46,7 +46,10 @@ const GROUPS: FooterGroup[] = [
   ],
 ];
 
-/** Minimal one-line footer shown inside a distributor hub. */
+/**
+ * Footer of a studio page: the Grozze signature and the legal links, open
+ * to everyone (no login needed for policies and terms).
+ */
 function HubFooter({
   distributorName,
   onOpenConsent,
@@ -54,20 +57,31 @@ function HubFooter({
   distributorName?: string;
   onOpenConsent: () => void;
 }) {
+  const linkClass = 'text-faint hover:text-lime py-2 max-sm:py-3';
   return (
     <footer
       id="site-footer"
-      className="py-5.5 text-center text-faint text-xs border-t border-line"
+      className="py-5.5 text-faint text-xs border-t border-line pb-[calc(22px+env(safe-area-inset-bottom))]"
     >
-      <div className="w-[min(1220px,calc(100%-56px))] mx-auto">
-        Grozze · {distributorName || ''}{' '}
-        <button
-          type="button"
-          className="text-faint hover:text-lime"
-          onClick={onOpenConsent}
+      <div className="w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-1 max-sm:flex-col max-sm:items-start">
+        <span className="flex items-center gap-2">
+          {distributorName ? `${distributorName} · ` : ''}Com tecnologia
+          <Image src="/logo.png" alt="Grozze" width={63} height={18} />
+        </span>
+        <nav
+          className="flex flex-wrap gap-x-5 max-sm:gap-x-4"
+          aria-label="Privacidade e termos"
         >
-          Privacidade e cookies
-        </button>
+          <Link className={linkClass} href="/privacidade">
+            Política de Privacidade
+          </Link>
+          <Link className={linkClass} href="/termos">
+            Termos de uso
+          </Link>
+          <button type="button" className={linkClass} onClick={onOpenConsent}>
+            Preferências de cookies
+          </button>
+        </nav>
       </div>
     </footer>
   );

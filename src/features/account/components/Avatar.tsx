@@ -20,7 +20,7 @@ export function Avatar({ size = '' }: { size?: '' | 'large' }) {
       : 'w-[30px] h-[30px] text-sm';
   return (
     <span
-      className={`inline-grid place-items-center rounded-full font-extrabold bg-lime text-[#091006] shrink-0 ${sizeClass}`}
+      className={`inline-grid place-items-center rounded-full font-extrabold bg-lime text-on-lime shrink-0 ${sizeClass}`}
       aria-label={`Avatar de ${profile.name}`}
     >
       {char}
