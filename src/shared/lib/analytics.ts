@@ -1,3 +1,5 @@
+import { isStudioPath } from './gz';
+
 /**
  * Google Tag Manager. Loaded on every page, but under Google's Consent Mode:
  * measurement and ads start denied and are only granted once the visitor
@@ -183,6 +185,9 @@ function contextParams(): AnalyticsParams {
  *
  * Runs whatever the cookie choice: GA4 and ad tags in GTM follow Consent
  * Mode and only measure (or send cookieless pings) as the visitor allowed.
+ *
+ * Not on the studio pages (`/distribuidora/...`): those are measured only
+ * by the `gz` contract (`shared/lib/gz`), under basic Consent Mode.
  */
 export function track(
   event: AnalyticsEvent,
@@ -190,6 +195,7 @@ export function track(
   ecommerce?: { items: AnalyticsItem[] } & Record<string, unknown>
 ) {
   if (typeof window === 'undefined') return;
+  if (isStudioPath(window.location.pathname)) return;
   const w = window as unknown as { dataLayer?: DataLayer };
   w.dataLayer ??= [];
   const values = Object.fromEntries(

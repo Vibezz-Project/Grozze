@@ -13,6 +13,7 @@ import { ConsentModeSync } from './ConsentModeSync';
 import { AnalyticsBridge } from './AnalyticsBridge';
 import { PageViewTracker } from './PageViewTracker';
 import { InteractionTracker } from './InteractionTracker';
+import { GzTracker } from './GzTracker';
 import { AutoLocation } from './AutoLocation';
 import { Toast } from './Toast';
 
@@ -35,6 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <AnalyticsBridge />
         <PageViewTracker />
         <InteractionTracker />
+        <GzTracker />
       </ClientOnly>
       <ClientOnly>
         <Header />
