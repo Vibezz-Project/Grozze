@@ -22,9 +22,9 @@ export function NearbyCitiesCta({
   const none = count === 0;
   return (
     <div
-      className={`border border-lime/32 rounded-app px-5.5 py-4.5 flex items-center gap-4.5 bg-gradient-to-r from-lime-soft to-[rgba(200,255,57,.015)] max-sm:flex-col max-sm:items-start max-sm:p-4 max-sm:rounded-2xl ${className}`}
+      className={`border border-lime/32 rounded-app px-5.5 py-4.5 flex items-center gap-4.5 bg-gradient-to-r from-lime-soft to-lime/[1.5%] max-sm:flex-col max-sm:items-start max-sm:p-4 max-sm:rounded-2xl ${className}`}
     >
-      <span className="bg-lime text-[#081004] w-[42px] h-[42px] rounded-full grid place-items-center shrink-0 max-sm:hidden">
+      <span className="bg-lime text-on-lime w-[42px] h-[42px] rounded-full grid place-items-center shrink-0 max-sm:hidden">
         <Icon name="pin" />
       </span>
       <span className="min-w-0">

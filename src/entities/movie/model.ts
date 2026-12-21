@@ -2,7 +2,8 @@ import type { Movie, MovieStatus } from './types';
 import type { ContentState, MovieOverride } from '@/shared/lib/types';
 import { OVERRIDE_STRING_FIELDS } from './override';
 import { safeImage, videoId } from '@/shared/lib/media';
-import { addDays, nowInSaoPaulo, validDate } from '@/shared/lib/date';
+import { nowInSaoPaulo, validDate } from '@/shared/lib/date';
+import { studioConfig } from '@/entities/distributor';
 import { unique } from '@/shared/lib/text';
 
 /** Movies loaded from the catalog API. Filled by `setMovies`. */
@@ -129,43 +130,58 @@ export const hasSessions = (id: string): boolean =>
 export const inComingSoon = (id: string): boolean =>
   !!comingSoonIds?.has(String(id));
 
-/** Pre-sale starts this many days before the release (sessions required). */
-const PRESALE_DAYS = 7;
-
+/**
+ * Where the movie stands, from its sessions (the same rule for every card,
+ * hero and badge, so a showcase and the movie page never disagree):
+ * - `soon`: no session yet (announced);
+ * - `presale`: sessions on sale, the first one after today;
+ * - `now`: a session today.
+ */
 export function status(m: Movie | null | undefined): MovieStatus {
-  if (!m) return 'soon';
-  // Without sessions a movie is still upcoming (announced, not playing)
-  if (!hasSessions(m.id)) return 'soon';
-  if (!validDate(m.releaseDate)) return 'now';
-  const today = nowInSaoPaulo().date;
-  if (m.releaseDate > addDays(today, PRESALE_DAYS)) return 'soon';
-  if (m.releaseDate > today) return 'presale';
+  if (!m || !hasSessions(m.id)) return 'soon';
+  const next = m.firstShowtime;
+  if (next && validDate(next) && next > nowInSaoPaulo().date) return 'presale';
   return 'now';
 }
 
-const PRESALE_LABEL = 'Em pré-venda';
+/**
+ * A confirmed preview ("pré-estreia"): a session before the release date
+ * that the catalog (`preRelease`) or the studio (`previews`) confirms. An
+ * early session alone is not enough: it may be a date error in the source.
+ */
+export function isPreview(m: Movie | null | undefined): boolean {
+  if (!m || !hasSessions(m.id) || !validDate(m.releaseDate)) return false;
+  const next = m.firstShowtime;
+  if (!next || !validDate(next) || next >= m.releaseDate) return false;
+  const confirmedByCatalog =
+    !!m.preRelease && validDate(m.preRelease) && m.preRelease < m.releaseDate;
+  return confirmedByCatalog || !!studioConfig(m.dist).previews?.includes(m.id);
+}
+
+const STATUS_LABELS: Record<MovieStatus, string> = {
+  soon: 'Em breve nos cinemas',
+  presale: 'Em pré-venda',
+  now: 'Hoje nos cinemas',
+};
+
+/** Tag shown on a movie (see `status`; previews only when confirmed). */
+export function statusLabel(movie: Movie | null | undefined): string {
+  if (!movie) return '';
+  const movieStatus = status(movie);
+  if (movieStatus !== 'soon' && isPreview(movie))
+    return movieStatus === 'now' ? 'Pré-estreia hoje' : 'Pré-estreia';
+  return STATUS_LABELS[movieStatus];
+}
 
 /**
  * Listed on the coming-soon page: the movies `/api/movies/coming-soon`
  * returns (without it, the ones not in theaters yet), with a release date.
- * Movies tagged "Em pré-venda" stay out: their tickets are already on sale.
+ * Movies on pre-sale stay out: their tickets are already on sale.
  */
 export const upcoming = (m: Movie): boolean =>
   validDate(m.releaseDate) &&
-  statusLabel(m) !== PRESALE_LABEL &&
+  status(m) !== 'presale' &&
   (comingSoonIds ? comingSoonIds.has(m.id) : status(m) !== 'now');
-
-/**
- * Tag shown on a movie, from its next session: in theaters when it has a
- * session today, pre-sale when its sessions only start later, and coming
- * soon when it has no session yet.
- */
-export function statusLabel(movie: Movie | null | undefined): string {
-  if (!movie) return '';
-  const next = movie.firstShowtime;
-  if (!next || !validDate(next)) return 'Em breve nos cinemas';
-  return next > nowInSaoPaulo().date ? PRESALE_LABEL : 'Hoje nos cinemas';
-}
 
 export function movieHref(id: string, scope?: string | null): string {
   return scope

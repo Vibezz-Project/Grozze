@@ -13,3 +13,4 @@ export * from './useCityProgramQuery';
 export * from './useTopWeekQuery';
 export * from './useCinemaProgramQuery';
 export * from './PrefetchProgram';
+export * from './art';

@@ -8,3 +8,10 @@
  * written before the switch goes back to `true`.
  */
 export const NEWS_ENABLED = false;
+
+/**
+ * `STUDIO_THEMES_ENABLED`: the studio themes and movie art of the studio
+ * pages (`/distribuidora/...`, see `STUDIOS`). `false` brings back the
+ * standard Grozze look there, with the same titles, buttons and links.
+ */
+export const STUDIO_THEMES_ENABLED = true;

@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { movie } from '@/entities/movie';
 import { track } from '@/shared/lib/analytics';
+import { gzTrailerOpen } from '@/shared/lib/gz';
 import { videoId } from '@/shared/lib/media';
 import { useAppStore } from '@/shared/store';
 import { Button } from '@/shared/ui';
@@ -13,12 +14,16 @@ export function TrailerDialog({ movieId }: { movieId: string }) {
   const film = movie(movieId, content);
   const youtubeId = film ? videoId(film.trailer) : null;
   useEffect(() => {
-    if (film && youtubeId)
+    if (film && youtubeId) {
       track('trailer_play', {
         movie_id: film.id,
         movie_title: film.t,
         video_id: youtubeId,
       });
+      // Studio pages: the embedded player gives no start signal, so this
+      // counts an opening, not a play (gz_trailer_start needs the player API)
+      gzTrailerOpen(film.id);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [movieId, youtubeId]);
   if (!film) return null;

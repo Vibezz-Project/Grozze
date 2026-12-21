@@ -71,7 +71,7 @@ export function HomeHero({ list }: { list: Movie[] }) {
       <section
         id="homeHero"
         aria-hidden
-        className="hero home-hero relative bg-[#09110d] min-h-[clamp(440px,calc(100svh-320px),650px)] max-sm:min-h-[500px]"
+        className="hero home-hero relative bg-hero min-h-[clamp(440px,calc(100svh-320px),650px)] max-sm:min-h-[500px]"
       />
     );
   // The list can shrink under the index (banners replacing the default pick)
@@ -84,7 +84,7 @@ export function HomeHero({ list }: { list: Movie[] }) {
     <section
       ref={sectionRef}
       id="homeHero"
-      className="hero home-hero relative isolate bg-[#09110d] overflow-hidden"
+      className="hero home-hero relative isolate bg-hero overflow-hidden"
       aria-roledescription="carrossel"
       aria-label="Filmes em destaque"
       onMouseEnter={() => setHovering(true)}
@@ -142,7 +142,7 @@ export function HomeHero({ list }: { list: Movie[] }) {
           </p>
           <div className="flex items-center gap-2.5 flex-wrap mt-5.5 max-sm:mt-4 max-sm:justify-center">
             <Link
-              className="min-h-[46px] max-sm:min-h-[43px] px-5 py-2.5 rounded-full bg-lime text-[#081004] font-extrabold inline-flex items-center gap-2 text-sm hover:bg-[#d5ff70] press"
+              className="min-h-[46px] max-sm:min-h-[43px] px-5 py-2.5 rounded-full bg-lime text-on-lime font-extrabold inline-flex items-center gap-2 text-sm hover:bg-lime-hover press"
               href={`${href}?focus=sessoes`}
               data-cta="buy"
             >

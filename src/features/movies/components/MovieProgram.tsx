@@ -9,6 +9,7 @@ import {
   inLocation,
 } from '@/entities/cinema';
 import { normalize } from '@/shared/lib/text';
+import { useGzSessionsView } from '@/shared/lib/useGzSessionsView';
 import { locationLabel } from '@/shared/lib/location';
 import type { LocationState } from '@/shared/lib/types';
 import { dateLabel, nowInSaoPaulo, validDate } from '@/shared/lib/date';
@@ -133,7 +134,7 @@ function CinemaSessionsList({
 function FavoriteDiscovery() {
   const openDialog = useAppStore((s) => s.openDialog);
   return (
-    <section className="grid grid-cols-[42px_1fr_auto] items-center gap-4 p-5 max-sm:p-4 border border-lime/24 rounded-app bg-gradient-to-r from-lime-soft to-[rgba(200,255,57,.015)] mb-6 max-sm:grid-cols-[32px_1fr] max-sm:gap-2.5">
+    <section className="grid grid-cols-[42px_1fr_auto] items-center gap-4 p-5 max-sm:p-4 border border-lime/24 rounded-app bg-gradient-to-r from-lime-soft to-lime/[1.5%] mb-6 max-sm:grid-cols-[32px_1fr] max-sm:gap-2.5">
       <span
         className="w-[42px] h-[42px] max-sm:w-8 max-sm:h-8 rounded-2xl bg-lime-soft text-lime grid place-items-center"
         aria-hidden
@@ -152,11 +153,35 @@ function FavoriteDiscovery() {
       <button
         type="button"
         onClick={() => openDialog('auth', { signup: false })}
-        className="min-h-11 text-[13px] px-3.5 py-2 rounded-full border border-lime/40 bg-bg/55 whitespace-nowrap hover:bg-lime hover:text-[#081004] press max-sm:col-span-2 max-sm:w-fit"
+        className="min-h-11 text-[13px] px-3.5 py-2 rounded-full border border-lime/40 bg-bg/55 whitespace-nowrap hover:bg-lime hover:text-on-lime press max-sm:col-span-2 max-sm:w-fit"
       >
         Entrar ou criar conta <Icon name="arrow" className="w-4 h-4 inline" />
       </button>
     </section>
+  );
+}
+
+/**
+ * Where favorite cinemas are managed: the cinemas page on the Grozze site,
+ * the account area (over the same page) inside a studio.
+ */
+function ManageFavoritesLink({ scope }: { scope?: string | null }) {
+  const openDialog = useAppStore((s) => s.openDialog);
+  const className = 'text-xs text-[#dce3dc] hover:text-lime';
+  if (scope)
+    return (
+      <button
+        type="button"
+        className={`${className} min-h-11`}
+        onClick={() => openDialog('account-hub', { scope, tab: 'favoritos' })}
+      >
+        Gerenciar favoritos →
+      </button>
+    );
+  return (
+    <Link className={className} href="/cinemas?favoritos=1">
+      Gerenciar favoritos →
+    </Link>
   );
 }
 
@@ -179,14 +204,7 @@ function FavoriteCinemasSection({
     <section className="mb-6">
       <div className="flex items-center justify-between gap-2.5 mb-2.5">
         <h3 className="text-xl m-0">Cinemas favoritos</h3>
-        {!scope && (
-          <Link
-            className="text-xs text-[#dce3dc] hover:text-lime"
-            href="/cinemas?favoritos=1"
-          >
-            Gerenciar favoritos →
-          </Link>
-        )}
+        <ManageFavoritesLink scope={scope} />
       </div>
       {favoriteIds.length ? (
         <CinemaSessionsList
@@ -294,7 +312,7 @@ function FilterOptionButton({
       aria-pressed={option.active}
       onClick={onClick}
       className={`press flex items-center justify-between gap-2.5 w-full text-left min-h-[41px] bg-[#0c110d] border border-line rounded-[11px] mb-1.5 px-3 py-2.5 text-[13px] text-[#cbd5cd] disabled:opacity-45 disabled:cursor-not-allowed ${
-        option.active ? 'bg-lime! text-[#081004]! border-lime! font-bold!' : ''
+        option.active ? 'bg-lime! text-on-lime! border-lime! font-bold!' : ''
       }`}
     >
       <span className="min-w-0 break-words">{option.label}</span>
@@ -674,6 +692,27 @@ export function MovieProgram({
     setFilter(defaultFilmState());
   }
   const picker = <ProgramLocation capital={capital} />;
+
+  // Studio pages (gz contract): what the schedule shows, once it has loaded.
+  // The picked city having none (even if the capital's are shown) is
+  // "no_sessions" for that city; filters leaving nothing is "no_filter_match".
+  const shownCount = rows.length ? filterRows(rows, filter).length : 0;
+  useGzSessionsView(
+    'sessoes',
+    showtimes.isPending || !hasLocation(location)
+      ? null
+      : showtimes.isError
+        ? { film_id: m.id, schedule_status: 'error', result_count: 0 }
+        : !rows.length || capital
+          ? { film_id: m.id, schedule_status: 'no_sessions', result_count: 0 }
+          : {
+              film_id: m.id,
+              session_date: filter.date || undefined,
+              schedule_status: shownCount ? 'available' : 'no_filter_match',
+              result_count: shownCount,
+              filters: [filter.tech, filter.lang, filter.cinema].join('|'),
+            }
+  );
 
   // Nothing to book anywhere and no premiere to announce: hide the program
   if (

@@ -13,7 +13,12 @@ import { useAppStore } from '@/shared/store';
 import { MovieMeta } from './MovieMeta';
 import { Icon, ShareButton, TextLink } from '@/shared/ui';
 import { SaveButton } from './SaveButton';
-import { HeroBackdrop } from '@/shared/ui';
+import {
+  HeroArtBackground,
+  HeroBackdrop,
+  HeroSideArt,
+  type HeroArtSpec,
+} from '@/shared/ui';
 
 /** One label/value pair of the expanded movie details list. */
 function HeroDetail({ term, children }: { term: string; children: ReactNode }) {
@@ -27,7 +32,19 @@ function HeroDetail({ term, children }: { term: string; children: ReactNode }) {
   );
 }
 
-export function MovieHero({ m, path }: { m: Movie; path: string }) {
+/**
+ * The movie's hero. `art` (a studio's art for this movie) only changes the
+ * picture: same title, buttons and links as without it.
+ */
+export function MovieHero({
+  m,
+  path,
+  art,
+}: {
+  m: Movie;
+  path: string;
+  art?: HeroArtSpec | null;
+}) {
   const [expanded, setExpanded] = useState(false);
   const setHasHero = useAppStore((s) => s.setHasHero);
   const openDialog = useAppStore((s) => s.openDialog);
@@ -48,14 +65,23 @@ export function MovieHero({ m, path }: { m: Movie; path: string }) {
   return (
     <section
       id="movieHero"
-      className="hero movie-hero relative isolate bg-[#09110d] overflow-hidden"
+      className="hero movie-hero relative isolate bg-hero overflow-hidden"
       data-movie={m.id}
+      // Studio pages measure the hero as a creative (gz contract): the
+      // campaign art and the catalog's default art are different pieces
+      data-gz-placement="film_hero"
+      data-gz-creative={`${m.id}_${art ? 'campaign_art' : 'default_art'}`}
+      data-gz-film={m.id}
     >
-      <HeroBackdrop
-        src={heroBanner(m)}
-        fallbackColor={m.colors?.[0]}
-        priority
-      />
+      {art ? (
+        <HeroArtBackground art={art} priority />
+      ) : (
+        <HeroBackdrop
+          src={heroBanner(m)}
+          fallbackColor={m.colors?.[0]}
+          priority
+        />
+      )}
       <div
         className="absolute inset-0 -z-10"
         style={{
@@ -63,7 +89,7 @@ export function MovieHero({ m, path }: { m: Movie; path: string }) {
             'linear-gradient(90deg, rgba(5,8,7,.94), rgba(5,8,7,.68) 43%, rgba(5,8,7,.12) 80%), linear-gradient(0deg, var(--color-bg) 1%, transparent 66%)',
         }}
       />
-      <div className="w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] mx-auto min-h-[650px] max-sm:min-h-[min(650px,calc(100svh-90px))] flex items-end pt-[174px] pb-[78px] max-sm:pt-[180px] max-sm:pb-6.5 max-sm:justify-center">
+      <div className="w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] mx-auto min-h-[650px] max-sm:min-h-[min(650px,calc(100svh-90px))] flex items-end pt-[174px] pb-[78px] max-sm:pt-[180px] max-sm:pb-6.5 max-sm:justify-center gap-12 max-md:gap-8">
         <div className="w-[720px] max-w-full min-w-0 max-sm:text-center">
           {upcoming ? (
             <div className="inline-flex items-center gap-3 px-3.5 py-2.5 mb-3.5 border border-lime/30 bg-lime-soft rounded-[14px]">
@@ -120,16 +146,18 @@ export function MovieHero({ m, path }: { m: Movie; path: string }) {
           <div className="flex items-center gap-2.5 flex-wrap mt-4.5 max-sm:justify-center">
             {hasSessions(m.id) && (
               <a
-                className="min-h-[46px] px-5 py-2.5 rounded-full bg-lime text-[#081004] font-extrabold inline-flex items-center gap-2 text-sm hover:bg-[#d5ff70] press"
+                className="min-h-[46px] px-5 py-2.5 rounded-button bg-lime text-on-lime font-extrabold inline-flex items-center gap-2 text-sm hover:bg-lime-hover press"
                 href="#sessoes"
+                data-gz-cta
               >
                 <Icon name="ticket" /> Sessões
               </a>
             )}
             <button
               type="button"
-              className="min-h-[46px] px-5 py-2.5 rounded-full border border-line bg-white/[0.035] inline-flex items-center gap-2 text-sm font-semibold hover:bg-lime-soft hover:border-lime/40 press"
+              className="min-h-[46px] px-5 py-2.5 rounded-button border border-line bg-white/[0.035] inline-flex items-center gap-2 text-sm font-semibold hover:bg-lime-soft hover:border-lime/40 press"
               onClick={() => openDialog('trailer', { movieId: m.id })}
+              data-gz-cta
             >
               <Icon name="play" /> Trailer
             </button>
@@ -142,6 +170,7 @@ export function MovieHero({ m, path }: { m: Movie; path: string }) {
             />
           </div>
         </div>
+        {art && <HeroSideArt art={art} alt={`Arte de ${m.t}`} priority />}
       </div>
     </section>
   );

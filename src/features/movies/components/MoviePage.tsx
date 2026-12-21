@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useAppStore } from '@/shared/store';
-import { movie, movieHref } from '@/entities/movie';
+import { movie, movieArt, movieHref } from '@/entities/movie';
 import { NewsSection, useNewsListQuery } from '@/features/news';
 import { NotFound } from '@/shared/ui';
 import { MovieHero } from './MovieHero';
@@ -61,7 +61,7 @@ export function MoviePage({
 
   return (
     <>
-      <MovieHero m={film} path={path} />
+      <MovieHero m={film} path={path} art={movieArt(film, scope)} />
       <div className="w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] mx-auto">
         <MovieProgram m={film} scope={scope} />
       </div>

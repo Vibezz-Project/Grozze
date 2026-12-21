@@ -253,7 +253,18 @@ function FavoriteCinemasTab({
   );
 }
 
-function PreferencesTab() {
+/**
+ * Language, format and (optionally) genre preferences of the account, saved
+ * in the Grozze API. Also used by the studio pages' account area, where the
+ * genres stay as they are (`showGenres` false keeps and resends them).
+ */
+export function PreferencesForm({
+  showGenres = true,
+  className = CARD_CLASS,
+}: {
+  showGenres?: boolean;
+  className?: string;
+}) {
   const profile = useAppStore((s) => s.profile())!;
   const updatePreferences = useUpdatePreferencesMutation();
   const { data: apiLanguages } = useGrozzeListQuery('languages');
@@ -278,46 +289,54 @@ function PreferencesTab() {
   });
 
   return (
-    <>
-      <h1 className={`${PAGE_TITLE_CLASS} m-0 mb-3`}>Preferências</h1>
-      <p className="text-muted text-sm mb-5">
-        Suas escolhas priorizam sessões compatíveis sem esconder as outras.
-      </p>
-      <form
-        className={CARD_CLASS}
-        onSubmit={handleSubmit((values) => updatePreferences.mutate(values))}
-      >
-        <Field label="Idioma preferido" error={errors.language?.message}>
-          <select
-            className={inputClass}
-            aria-invalid={!!errors.language}
-            {...register('language')}
-          >
-            {languageOptions.map((option) => (
-              <option key={option}>{option}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Experiência preferida" error={errors.format?.message}>
-          <select
-            className={inputClass}
-            aria-invalid={!!errors.format}
-            {...register('format')}
-          >
-            {formatOptions.map((option) => (
-              <option key={option}>{option}</option>
-            ))}
-          </select>
-        </Field>
+    <form
+      className={className}
+      onSubmit={handleSubmit((values) => updatePreferences.mutate(values))}
+    >
+      <Field label="Idioma preferido" error={errors.language?.message}>
+        <select
+          className={inputClass}
+          aria-invalid={!!errors.language}
+          {...register('language')}
+        >
+          {languageOptions.map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Experiência preferida" error={errors.format?.message}>
+        <select
+          className={inputClass}
+          aria-invalid={!!errors.format}
+          {...register('format')}
+        >
+          {formatOptions.map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+        </select>
+      </Field>
+      {showGenres && (
         <GenrePicker
           label="Gêneros favoritos"
           error={errors.genres?.message}
           inputProps={register('genres')}
         />
-        <Button primary type="submit" disabled={updatePreferences.isPending}>
-          {updatePreferences.isPending ? 'Salvando…' : 'Salvar preferências'}
-        </Button>
-      </form>
+      )}
+      <Button primary type="submit" disabled={updatePreferences.isPending}>
+        {updatePreferences.isPending ? 'Salvando…' : 'Salvar preferências'}
+      </Button>
+    </form>
+  );
+}
+
+function PreferencesTab() {
+  return (
+    <>
+      <h1 className={`${PAGE_TITLE_CLASS} m-0 mb-3`}>Preferências</h1>
+      <p className="text-muted text-sm mb-5">
+        Suas escolhas priorizam sessões compatíveis sem esconder as outras.
+      </p>
+      <PreferencesForm />
       <div className="mt-5">
         <CookiePreferencesLink />
       </div>
@@ -353,7 +372,7 @@ function AvatarPicker() {
           aria-label={`Avatar ${name}`}
           className="p-1 bg-none border border-transparent rounded-full aria-[pressed=true]:border-lime"
         >
-          <span className="w-[60px] h-[60px] text-[25px] inline-grid place-items-center rounded-full font-extrabold bg-lime text-[#091006]">
+          <span className="w-[60px] h-[60px] text-[25px] inline-grid place-items-center rounded-full font-extrabold bg-lime text-on-lime">
             {avatar === 'initial' ? initial : AVATAR_CHARS[avatar]}
           </span>
         </button>

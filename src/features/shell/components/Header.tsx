@@ -8,24 +8,43 @@ import { NAV, pathFor } from '../lib';
 import { activeRootFromPath, scopeFromPath } from '@/shared/lib/route';
 import { locationLabel } from '@/shared/lib/location';
 import { useAccountAction, Avatar } from '@/features/account';
-import { DISTRIBUTORS } from '@/entities/distributor';
+import { DISTRIBUTORS, studioTheme } from '@/entities/distributor';
 import { Icon } from '@/shared/ui';
 import Image from 'next/image';
 
 const SCROLLED_THRESHOLD_PX = 4;
 
-/** Left side of the header inside a distributor hub. */
-function HubBrand({ distributorName }: { distributorName?: string }) {
+/**
+ * Left side of the header inside a studio page: the studio's authorized
+ * logo (or its name in text) linking to the studio home, and the Grozze
+ * signature.
+ */
+function HubBrand({ slug, name }: { slug: string; name?: string }) {
+  const logo = studioTheme(slug)?.logo;
   return (
-    <>
-      <span className="text-[22px] font-extrabold tracking-tight">
-        {distributorName || 'Distribuidora'}
-      </span>
-      <span className="text-[10px] text-muted flex items-center gap-2">
+    <div className="flex flex-col justify-center min-w-0 leading-tight">
+      <Link
+        href={`/distribuidora/${encodeURIComponent(slug)}`}
+        className="font-display text-[22px] max-sm:text-[19px] font-extrabold tracking-tight truncate hover:text-lime transition-colors"
+        aria-label={`${name || 'Distribuidora'}, início`}
+      >
+        {logo ? (
+          <Image
+            src={logo.src}
+            alt={name || ''}
+            width={logo.width}
+            height={logo.height}
+            className="h-8 w-auto"
+          />
+        ) : (
+          name || 'Distribuidora'
+        )}
+      </Link>
+      <span className="text-[10px] text-muted flex items-center gap-2 mt-0.5">
         Com tecnologia{' '}
         <Image src="/logo.png" alt="Grozze" width={63} height={18} />
       </span>
-    </>
+    </div>
   );
 }
 
@@ -106,7 +125,7 @@ export function Header() {
     >
       <div className="w-[min(1220px,calc(100%-56px))] max-sm:w-[calc(100%-32px)] mx-auto h-full flex items-center gap-7 max-sm:gap-2.5">
         {scope ? (
-          <HubBrand distributorName={hubDistributor?.name} />
+          <HubBrand slug={scope} name={hubDistributor?.name} />
         ) : (
           <SiteBrandAndNav activeRoot={activeRoot} />
         )}
@@ -115,7 +134,7 @@ export function Header() {
             type="button"
             onClick={() => openDialog('location')}
             aria-label="Definir localização"
-            className="tool min-w-11 h-11 border border-line bg-[#080d0a]/45 rounded-full inline-flex items-center justify-center px-3.5 gap-2 text-[13px] hover:border-lime/40 press max-sm:w-11 max-sm:border-transparent max-sm:px-0"
+            className="tool min-w-11 h-11 border border-line bg-surface/45 rounded-full inline-flex items-center justify-center px-3.5 gap-2 text-[13px] hover:border-lime/40 press max-sm:w-11 max-sm:border-transparent max-sm:px-0"
           >
             <span className="w-2 h-2 rounded-full bg-lime shadow-[0_0_0_4px_var(--color-lime-soft)] max-sm:hidden" />
             <Icon name="pin" className="max-sm:w-5 max-sm:h-5" />
@@ -128,7 +147,7 @@ export function Header() {
               type="button"
               onClick={() => openDialog('search')}
               aria-label="Buscar"
-              className="tool min-w-11 h-11 border border-line bg-[#080d0a]/45 rounded-full inline-flex items-center justify-center hover:border-lime/40 press max-sm:hidden"
+              className="tool min-w-11 h-11 border border-line bg-surface/45 rounded-full inline-flex items-center justify-center hover:border-lime/40 press max-sm:hidden"
             >
               <Icon name="search" />
             </button>
@@ -137,7 +156,7 @@ export function Header() {
             type="button"
             onClick={accountAction}
             aria-label={logged ? `Abrir conta de ${profile!.name}` : 'Entrar'}
-            className="tool h-11 border border-line bg-[#080d0a]/45 rounded-full inline-flex items-center px-3.5 gap-2 text-[13px] hover:border-lime/40 press max-sm:w-11 max-sm:justify-center max-sm:px-0 max-sm:border-0 max-sm:bg-transparent"
+            className="tool h-11 border border-line bg-surface/45 rounded-full inline-flex items-center px-3.5 gap-2 text-[13px] hover:border-lime/40 press max-sm:w-11 max-sm:justify-center max-sm:px-0 max-sm:border-0 max-sm:bg-transparent"
           >
             <Avatar />
             <span className="max-[1160px]:hidden max-sm:hidden">
@@ -150,7 +169,7 @@ export function Header() {
               onClick={() => openDialog('menu')}
               aria-label="Abrir menu"
               aria-expanded="false"
-              className="tool min-w-11 h-11 border border-line bg-[#080d0a]/45 rounded-full hidden max-md:inline-flex items-center justify-center hover:border-lime/40 press"
+              className="tool min-w-11 h-11 border border-line bg-surface/45 rounded-full hidden max-md:inline-flex items-center justify-center hover:border-lime/40 press"
             >
               <Icon name="menu" />
             </button>

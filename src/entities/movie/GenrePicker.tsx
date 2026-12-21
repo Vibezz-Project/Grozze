@@ -32,7 +32,7 @@ export function GenrePicker({
               className="peer sr-only"
               {...inputProps}
             />
-            <span className="inline-flex items-center min-h-9 px-3.5 rounded-full border border-line bg-surface2 text-[13px] text-[#cbd5cd] press peer-checked:bg-lime peer-checked:text-[#081004] peer-checked:border-lime peer-checked:font-bold peer-focus-visible:outline-2 peer-focus-visible:outline-lime">
+            <span className="inline-flex items-center min-h-9 px-3.5 rounded-full border border-line bg-surface2 text-[13px] text-[#cbd5cd] press peer-checked:bg-lime peer-checked:text-on-lime peer-checked:border-lime peer-checked:font-bold peer-focus-visible:outline-2 peer-focus-visible:outline-lime">
               {genre}
             </span>
           </label>

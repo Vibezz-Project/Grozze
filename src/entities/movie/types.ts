@@ -42,6 +42,11 @@ export interface RawMovie {
   originalRelease?: string;
   /** Date of the next session in the showtimes API, "YYYY-MM-DD". */
   firstShowtime?: string;
+  /**
+   * Preview date the catalog confirms (`pre_release_date`), "YYYY-MM-DD".
+   * Only this (or the studio's `previews`) makes early sessions a preview.
+   */
+  preRelease?: string;
   source?: string;
   sourceAsOf?: string;
   poster?: string;

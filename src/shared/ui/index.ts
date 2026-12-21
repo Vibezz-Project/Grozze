@@ -17,3 +17,4 @@ export * from './JsonLd';
 export * from './RemoteImage';
 export * from './HeroBackdrop';
 export * from './ShareButton';
+export * from './HeroArt';

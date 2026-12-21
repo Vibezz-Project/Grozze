@@ -313,7 +313,7 @@ export function CalendarApp() {
               <tr>
                 <th
                   scope="col"
-                  className="sticky top-0 left-0 z-30 bg-lime text-[#081004] text-xs uppercase tracking-[0.1em] font-extrabold px-3 py-3 w-[104px]"
+                  className="sticky top-0 left-0 z-30 bg-lime text-on-lime text-xs uppercase tracking-[0.1em] font-extrabold px-3 py-3 w-[104px]"
                 >
                   Estreia
                 </th>

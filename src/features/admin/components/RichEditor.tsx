@@ -23,7 +23,7 @@ function ToolButton({
       onClick={onClick}
       className={`min-w-9 h-9 px-2 rounded-md text-sm font-semibold border border-line ${
         active
-          ? 'bg-lime! text-[#081004]! border-lime! font-bold!'
+          ? 'bg-lime! text-on-lime! border-lime! font-bold!'
           : 'bg-surface2 text-[#cbd5cd]'
       }`}
     >

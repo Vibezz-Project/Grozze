@@ -134,7 +134,7 @@ export function MoviePicker({
                 <span
                   className={`w-4 h-4 rounded border grid place-items-center shrink-0 text-[10px] ${
                     active
-                      ? 'bg-lime! text-[#081004]! border-lime!'
+                      ? 'bg-lime! text-on-lime! border-lime!'
                       : 'border-line'
                   }`}
                 >

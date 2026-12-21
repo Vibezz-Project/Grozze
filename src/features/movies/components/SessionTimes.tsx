@@ -25,7 +25,7 @@ export function HourButtons({ rows }: { rows: Showtime[] }) {
         <button
           key={showtime.id}
           type="button"
-          className="min-w-[78px] h-[47px] inline-flex items-center justify-center border border-lime/25 rounded-xl bg-[#0c140d] text-white text-[15px] font-bold hover:bg-lime hover:text-[#081004] press"
+          className="min-w-[78px] h-[47px] inline-flex items-center justify-center border border-lime/25 rounded-xl bg-surface text-white text-[15px] font-bold hover:bg-lime hover:text-on-lime press"
           aria-label={`${showtime.time} · ${dateLabel(showtime.date)} · ${showtime.room} · ${showtime.tech} · ${showtime.lang}`}
           // Closing the session dialog brings focus back here (DialogShell)
           data-focus-key={`session:${showtime.id}`}
@@ -98,14 +98,14 @@ export function DateButton({
       aria-label={dateLabel(date, true)}
       data-filter-value={date}
       className={`press shrink-0 flex-none w-[100px] min-h-[74px] border border-line rounded-2xl bg-[#0b100d] text-app-text text-left px-3.5 py-3 ${
-        selected ? 'bg-lime! text-[#081004]! border-lime!' : ''
+        selected ? 'bg-lime! text-on-lime! border-lime!' : ''
       }`}
     >
       <b className="text-[17px] block">
         {day} {month}
       </b>
       <span
-        className={`text-[11px] mt-0.5 block ${selected ? 'text-[#40502c]' : 'text-muted'}`}
+        className={`text-[11px] mt-0.5 block ${selected ? 'text-on-lime/70' : 'text-muted'}`}
       >
         {weekday}
       </span>
