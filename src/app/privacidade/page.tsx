@@ -31,9 +31,10 @@ export default function Page() {
         </p>
         <h2 className="text-2xl mt-7 mb-2.5">Dados neste navegador</h2>
         <p className="text-[#c0cbc2] text-base leading-[1.75]">
-          A cidade escolhida, as preferências de cookies e uma cópia do nome e
-          do e-mail informados no cadastro ficam guardadas neste navegador. Um
-          cookie necessário mantém você conectado à sua conta.
+          A cidade escolhida e as preferências de cookies ficam guardadas neste
+          navegador. Um cookie necessário mantém você conectado à sua conta.
+          Formulários e cadastros enviados por versões anteriores do site também
+          podem continuar guardados aqui.
         </p>
         <h2 className="text-2xl mt-7 mb-2.5">Localização</h2>
         <p className="text-[#c0cbc2] text-base leading-[1.75]">
@@ -84,8 +85,10 @@ export default function Page() {
         <CookiePreferencesButton />
         <h2 className="text-2xl mt-7 mb-2.5">Contato</h2>
         <p className="text-[#c0cbc2] text-base leading-[1.75]">
-          As mensagens do formulário de contato e os cadastros na newsletter
-          ficam armazenados neste navegador.
+          Ao enviar o formulário de contato ou o cadastro na newsletter,
+          guardamos em nossos servidores seu nome, seu e-mail, a mensagem e a
+          sua escolha sobre receber novidades. Usamos esses dados para responder
+          ao contato e só enviamos novidades a quem autorizou.
         </p>
       </article>
     </div>

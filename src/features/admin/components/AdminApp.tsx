@@ -16,17 +16,13 @@ import {
   useRemoveOverrideMutation,
   useSendLocalContentMutation,
 } from '../api';
-import {
-  allBaseMovieIds,
-  baseMovie,
-  downloadFile,
-  exportLeadsCsv,
-} from '../lib';
+import { allBaseMovieIds, baseMovie, downloadFile } from '../lib';
 import { cmsMovieSchema, type CmsMovieValues } from '../schema';
 import { Button, Field, inputClass } from '@/shared/ui';
 import type { MovieOverride } from '@/shared/lib/types';
 import { BannersAdminTab } from './BannersAdminTab';
 import { ImageField } from './ImageField';
+import { LeadsAdminTab } from './LeadsAdminTab';
 import { NewsAdminTab } from './NewsAdminTab';
 import { LookupsAdminTab } from './LookupsAdminTab';
 import { UsersAdminTab } from './UsersAdminTab';
@@ -78,10 +74,6 @@ const IMAGE_INPUTS: ['poster' | 'backdrop', string, 'poster' | 'banner'][] = [
   ['poster', 'Pôster', 'poster'],
   ['backdrop', 'Banner', 'banner'],
 ];
-
-const LEAD_COLUMNS = ['Data', 'Nome', 'E-mail', 'Origem', 'Marketing'];
-
-const LEAD_CELL_CLASS = 'p-3.5 border-b border-line whitespace-nowrap';
 
 const EMPTY_BOX_CLASS =
   'border border-line rounded-app p-5 bg-surface text-muted';
@@ -379,62 +371,6 @@ function MoviesTab({
   );
 }
 
-function LeadsTab() {
-  const leads = useAppStore((s) => s.leads);
-  return (
-    <div>
-      <div className="flex justify-between items-end gap-6 mb-4.5">
-        <div>
-          <h2 className="text-2xl m-0">Leads e formulários</h2>
-          <p className="text-muted text-sm mt-1">
-            Base local separada do conteúdo editorial.
-          </p>
-        </div>
-        <Button onClick={() => exportLeadsCsv(leads)}>Exportar CSV</Button>
-      </div>
-      {leads.length ? (
-        <div className="overflow-auto border border-line rounded-2xl">
-          <table className="w-full border-collapse text-[13px] text-left">
-            <thead>
-              <tr>
-                {LEAD_COLUMNS.map((column) => (
-                  <th
-                    key={column}
-                    className="p-3.5 border-b border-line text-muted font-semibold bg-surface whitespace-nowrap"
-                  >
-                    {column}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {leads.map((lead) => (
-                <tr key={lead.id}>
-                  <td className={LEAD_CELL_CLASS}>
-                    {lead.createdAt.slice(0, 10)}
-                  </td>
-                  <td className={LEAD_CELL_CLASS}>{lead.name}</td>
-                  <td className={LEAD_CELL_CLASS}>{lead.email}</td>
-                  <td className={LEAD_CELL_CLASS}>{lead.source}</td>
-                  <td className={LEAD_CELL_CLASS}>
-                    {lead.marketingConsent ? 'Autorizado' : 'Não autorizado'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className={EMPTY_BOX_CLASS}>Nenhum formulário recebido.</div>
-      )}
-      <p className="text-xs text-faint mt-4">
-        Não há envio a CRM ou campanha de e-mail. Não confunda cadastro com
-        consentimento para marketing.
-      </p>
-    </div>
-  );
-}
-
 function AuditTab() {
   const audit = useAppStore((s) => s.audit);
   const content = useAppStore((s) => s.content);
@@ -603,7 +539,7 @@ export function AdminApp() {
         {tab === 'banners' && <BannersAdminTab />}
         {tab === 'listas' && <LookupsAdminTab />}
         {tab === 'usuarios' && <UsersAdminTab />}
-        {tab === 'leads' && <LeadsTab />}
+        {tab === 'leads' && <LeadsAdminTab />}
         {tab === 'auditoria' && <AuditTab />}
         {tab === 'dados' && <DataTab />}
       </div>

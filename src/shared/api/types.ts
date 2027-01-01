@@ -32,15 +32,30 @@ export interface ApiErrorBody {
 
 /* ---------- Leads e contato ---------- */
 
-export type LeadSource = 'Contato' | 'Newsletter' | 'Cadastro';
+/** Formulário de origem. */
+export type LeadSource = 'contact' | 'newsletter';
 
+/** `POST /api/leads`. */
 export interface CreateLeadRequest {
   source: LeadSource;
   name: string;
   email: string;
+  /** Só no contato. */
   message?: string;
-  marketingConsent?: boolean;
-  scope?: string;
+  marketingConsent: boolean;
+}
+
+/** Item de `GET /api/admin/leads`. */
+export interface GrozzeLead {
+  id: string;
+  source: LeadSource;
+  name: string;
+  email: string;
+  /** `null` na newsletter. */
+  message: string | null;
+  marketingConsent: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /** Payload da API SendMail já existente (ver api-sendmail.md). */

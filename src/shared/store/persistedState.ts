@@ -25,6 +25,7 @@ export interface PersistedState {
   /** The first-visit location question was already shown. */
   locationAsked: boolean;
   audit: AuditEntry[];
+  /** Forms sent before they went to the API. Nothing writes here anymore. */
   leads: Lead[];
   /**
    * Favorites saved in this browser before they lived in the account, by

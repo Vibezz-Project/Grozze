@@ -1,18 +1,18 @@
 'use client';
 
-import type { Lead } from '@/shared/lib/types';
+import type { GrozzeLead } from '@/shared/api';
 import { downloadFile } from './downloadFile';
 
 /** Byte order mark, so Excel opens the file as UTF-8. */
 const UTF8_BOM = '﻿';
 
-const COLUMNS: (keyof Lead)[] = [
+const COLUMNS: (keyof GrozzeLead)[] = [
   'createdAt',
   'name',
   'email',
   'source',
   'marketingConsent',
-  'scope',
+  'message',
 ];
 
 /**
@@ -26,7 +26,7 @@ function csvCell(value: unknown): string {
 }
 
 /** Downloads the leads as a semicolon-separated CSV (header row first). */
-export function exportLeadsCsv(leads: Lead[]) {
+export function exportLeadsCsv(leads: GrozzeLead[]) {
   const rows = [
     COLUMNS,
     ...leads.map((lead) => COLUMNS.map((column) => lead[column])),
