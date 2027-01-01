@@ -6,7 +6,7 @@
     "status": "active",
     "public": true,
     "site": "disney.com.br",
-    "desc": "Distribuidora cadastrada no protótipo Grozze. A página reúne os títulos associados, sessões abertas, próximos lançamentos e conteúdo editorial.",
+    "desc": "Filmes da Disney em cartaz e próximas estreias nos cinemas, com trailers, horários e sessões perto de você.",
     "featured": "diabo-prada-2"
   },
   {
@@ -16,7 +16,7 @@
     "status": "active",
     "public": true,
     "site": "warnerbros.com",
-    "desc": "Perfil público demonstrativo com catálogo e calendário vinculados aos filmes da distribuidora.",
+    "desc": "Filmes da Warner Bros. Pictures em cartaz e próximas estreias nos cinemas, com trailers, horários e sessões perto de você.",
     "featured": "horizonte-impar"
   },
   {
@@ -26,7 +26,7 @@
     "status": "active",
     "public": true,
     "site": "universalpictures.com.br",
-    "desc": "Perfil público demonstrativo. Os filmes são relacionados automaticamente pela base Grozze.",
+    "desc": "Filmes da Universal Pictures em cartaz e próximas estreias nos cinemas, com trailers, horários e sessões perto de você.",
     "featured": "ecos-silencio"
   },
   {
@@ -36,7 +36,7 @@
     "status": "active",
     "public": true,
     "site": "sonypictures.com.br",
-    "desc": "Distribuidora cadastrada para demonstrar a página pública data-driven.",
+    "desc": "Filmes da Sony Pictures em cartaz e próximas estreias nos cinemas, com trailers, horários e sessões perto de você.",
     "featured": "cidade-submersa"
   },
   {
@@ -46,7 +46,7 @@
     "status": "active",
     "public": true,
     "site": "paramount.com",
-    "desc": "Perfil demonstrativo com títulos em cartaz e próximos lançamentos.",
+    "desc": "Filmes da Paramount Pictures em cartaz e próximas estreias nos cinemas, com trailers, horários e sessões perto de você.",
     "featured": "ultimo-andar"
   },
   {
@@ -56,7 +56,7 @@
     "status": "active",
     "public": true,
     "site": "parisfilmes.com.br",
-    "desc": "Perfil demonstrativo de distribuidora nacional dentro do ecossistema Grozze.",
+    "desc": "Filmes da Paris Filmes em cartaz e próximas estreias nos cinemas, com trailers, horários e sessões perto de você.",
     "featured": "depois-chuva"
   },
   {
@@ -66,7 +66,7 @@
     "status": "draft",
     "public": false,
     "site": "diamondfilms.com",
-    "desc": "Cadastro em rascunho. Enquanto não for publicado, não existe página pública.",
+    "desc": "Filmes da Diamond Films em cartaz e próximas estreias nos cinemas, com trailers, horários e sessões perto de você.",
     "featured": "coracao-ferro"
   },
   {
@@ -76,7 +76,7 @@
     "status": "inactive",
     "public": false,
     "site": "vitrinefilmes.com.br",
-    "desc": "Entidade vinculada ao filme, mas sem página pública ativa.",
+    "desc": "Filmes da Vitrine Filmes em cartaz e próximas estreias nos cinemas, com trailers, horários e sessões perto de você.",
     "featured": "agente-secreto"
   }
 ]
