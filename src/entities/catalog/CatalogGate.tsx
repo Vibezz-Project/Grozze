@@ -16,11 +16,14 @@ export function CatalogGate({
   children,
   compact = false,
   fallback,
+  seamless = false,
 }: {
   children: ReactNode;
   compact?: boolean;
   /** Shown while loading instead of the generic loader (e.g. a page skeleton). */
   fallback?: ReactNode;
+  /** `fallback` already shows the page's content: swap it without a fade. */
+  seamless?: boolean;
 }) {
   const { data, error, refetch, isFetching } = useCatalogQuery();
   const overrides = useMovieOverridesQuery();
@@ -34,7 +37,7 @@ export function CatalogGate({
   const [readyAtMount] = useState(ready);
   if (ready)
     return (
-      <div className={readyAtMount ? undefined : 'animate-page-in'}>
+      <div className={readyAtMount || seamless ? undefined : 'animate-page-in'}>
         {children}
       </div>
     );

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CatalogGate } from '@/entities/catalog';
+import { CatalogPage } from '@/entities/catalog';
 import { ClientOnly, JsonLd } from '@/shared/ui';
 import { breadcrumbJsonLd } from '@/shared/lib/seo';
 import { MoviePage } from '@/features/movies';
+import { MoviePreview } from '@/features/prerender';
 import {
   getMovieForSeo,
   movieJsonLd,
@@ -50,10 +51,10 @@ export default async function Page({
       <ClientOnly>
         {/* Sessions load alongside the catalog, not after it */}
         <PrefetchMovieShowtimes movieId={id} />
-        <CatalogGate>
-          <MoviePage id={id} known={movie} />
-        </CatalogGate>
       </ClientOnly>
+      <CatalogPage preview={<MoviePreview m={movie} />}>
+        <MoviePage id={id} known={movie} />
+      </CatalogPage>
     </>
   );
 }

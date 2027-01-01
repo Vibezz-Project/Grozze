@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { PrefetchHomeBanners } from '@/entities/banner';
-import { CatalogGate } from '@/entities/catalog';
+import { CatalogPage } from '@/entities/catalog';
 import { ClientOnly, JsonLd } from '@/shared/ui';
 import { HomeApp } from '@/features/home';
+import { homePreview } from '@/features/prerender';
 import {
   absoluteUrl,
   pageMetadata,
@@ -59,16 +60,19 @@ const siteJsonLd = {
   ],
 };
 
-export default function Page() {
+/** Rebuilt at most every 5 minutes (the catalog API's own cache). */
+export const revalidate = 300;
+
+export default async function Page() {
   return (
     <>
       <JsonLd data={siteJsonLd} />
       <ClientOnly>
         <PrefetchHomeBanners />
-        <CatalogGate>
-          <HomeApp />
-        </CatalogGate>
       </ClientOnly>
+      <CatalogPage preview={await homePreview()}>
+        <HomeApp />
+      </CatalogPage>
     </>
   );
 }

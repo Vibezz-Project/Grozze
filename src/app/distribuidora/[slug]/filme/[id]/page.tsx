@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CatalogGate } from '@/entities/catalog';
+import { CatalogPage } from '@/entities/catalog';
 import { ClientOnly } from '@/shared/ui';
 import { MoviePage } from '@/features/movies';
+import { MoviePreview } from '@/features/prerender';
 import { FilmThemeStyle } from './FilmThemeStyle';
 import {
   getMovieForSeo,
@@ -46,10 +47,10 @@ export default async function Page({
       <FilmThemeStyle slug={slug} id={id} />
       <ClientOnly>
         <PrefetchMovieShowtimes movieId={id} />
-        <CatalogGate>
-          <MoviePage id={id} scope={slug} />
-        </CatalogGate>
       </ClientOnly>
+      <CatalogPage preview={<MoviePreview m={movie} scope={slug} />}>
+        <MoviePage id={id} scope={slug} />
+      </CatalogPage>
     </>
   );
 }

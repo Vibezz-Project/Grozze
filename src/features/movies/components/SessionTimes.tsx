@@ -1,20 +1,9 @@
 'use client';
 
 import type { Showtime } from '@/entities/movie';
-import { dateLabel, dateParts, nowInSaoPaulo } from '@/shared/lib/date';
+import { dateLabel, dateParts } from '@/shared/lib/date';
 import { useAppStore } from '@/shared/store';
 import { groupedRooms } from '../lib';
-
-/** Sessions that haven't started yet (São Paulo time), the only bookable ones. */
-export function openShowtimes(showtimes: Showtime[] | undefined): Showtime[] {
-  const now = nowInSaoPaulo();
-  const nowTime = `${now.hour}:${now.minute}`;
-  return (showtimes || []).filter(
-    (showtime) =>
-      showtime.date > now.date ||
-      (showtime.date === now.date && showtime.time >= nowTime)
-  );
-}
 
 /** Session times; each opens the session dialog (same session id end to end). */
 export function HourButtons({ rows }: { rows: Showtime[] }) {

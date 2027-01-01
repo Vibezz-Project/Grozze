@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CatalogGate } from '@/entities/catalog';
+import { CatalogPage } from '@/entities/catalog';
 import { ClientOnly, JsonLd } from '@/shared/ui';
 import { breadcrumbJsonLd } from '@/shared/lib/seo';
 import { CinemaPage } from '@/features/cinemas';
-import { PrefetchCinemaProgram } from '@/entities/movie';
+import { CinemaPreview } from '@/features/prerender';
+import { getCinemaShowtimes, PrefetchCinemaProgram } from '@/entities/movie';
 import {
   cinemaJsonLd,
   cinemaPageMetadata,
@@ -38,6 +39,8 @@ export default async function Page({
   const { id } = await params;
   const cinema = await getCinemaForSeo(id);
   if (!cinema) notFound();
+  // The same response as the cinema's own (Next asks the API once)
+  const { movies, rows } = await getCinemaShowtimes(id);
   return (
     <>
       <JsonLd data={cinemaJsonLd(cinema, `/cinema/${id}`)} />
@@ -50,10 +53,12 @@ export default async function Page({
       <ClientOnly>
         {/* Sessions load alongside the catalog, not after it */}
         <PrefetchCinemaProgram cinemaId={id} />
-        <CatalogGate>
-          <CinemaPage id={id} />
-        </CatalogGate>
       </ClientOnly>
+      <CatalogPage
+        preview={<CinemaPreview c={cinema} movies={movies} rows={rows} />}
+      >
+        <CinemaPage id={id} />
+      </CatalogPage>
     </>
   );
 }

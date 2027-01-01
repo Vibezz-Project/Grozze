@@ -7,3 +7,4 @@ export * from './movieDates';
 export * from './movieList';
 export * from './ratingColor';
 export * from './SessionFilterState';
+export * from './openShowtimes';

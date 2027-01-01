@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/shared/lib/seo';
-import { CatalogGate } from '@/entities/catalog';
-import { ClientOnly } from '@/shared/ui';
+import { CatalogPage } from '@/entities/catalog';
 import { CinemasApp, CinemasSkeleton } from '@/features/cinemas';
+import { cinemasPreview } from '@/features/prerender';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Cinemas',
@@ -16,12 +16,13 @@ export const metadata: Metadata = pageMetadata({
     'Encontre cinemas na sua cidade e veja endereço, salas e a programação de cada um com os horários das sessões.',
 });
 
-export default function Page() {
+/** Rebuilt at most every 5 minutes (the catalog API's own cache). */
+export const revalidate = 300;
+
+export default async function Page() {
   return (
-    <ClientOnly>
-      <CatalogGate fallback={<CinemasSkeleton />}>
-        <CinemasApp />
-      </CatalogGate>
-    </ClientOnly>
+    <CatalogPage preview={await cinemasPreview()} loading={<CinemasSkeleton />}>
+      <CinemasApp />
+    </CatalogPage>
   );
 }

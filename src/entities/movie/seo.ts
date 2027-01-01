@@ -2,7 +2,7 @@ import { cache } from 'react';
 import type { Metadata } from 'next';
 import { absoluteUrl, metaText, pageMetadata } from '@/shared/lib/seo';
 import { getComingSoonMovies, getMovies, getUnlistedMovie } from './api';
-import { withOverride } from './model';
+import { setMovies, withOverride } from './model';
 import { grozzeMovieOverrides } from './overrides';
 import type { Movie } from './types';
 
@@ -22,6 +22,8 @@ export const getMovieForSeo = cache(
       getComingSoonMovies(),
       grozzeMovieOverrides.list().catch(() => null),
     ]);
+    // `status` and the labels read from here (also on the server)
+    setMovies(movies, comingSoon);
     const listed =
       movies.find((candidate) => candidate.id === id) ??
       comingSoon?.find((candidate) => candidate.id === id);
