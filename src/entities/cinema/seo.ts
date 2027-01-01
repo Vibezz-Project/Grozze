@@ -4,9 +4,13 @@ import { absoluteUrl, pageMetadata } from '@/shared/lib/seo';
 import { getCinema } from './api';
 import type { Cinema } from './types';
 
-/** A cinema for page metadata on the server (one fetch per request). */
+/**
+ * A cinema for page metadata on the server (one fetch per request). Null
+ * only when it doesn't exist (the page answers 404); a catalog failure
+ * throws, so Next keeps serving the last good page.
+ */
 export const getCinemaForSeo = cache((id: string): Promise<Cinema | null> =>
-  getCinema(id).catch(() => null)
+  getCinema(id)
 );
 
 /** schema.org `MovieTheater` of a cinema page. */

@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { absoluteUrl, metaText, pageMetadata } from '@/shared/lib/seo';
-import { getCatalogMovies } from './api';
+import { getComingSoonMovies, getMovies, getUnlistedMovie } from './api';
 import { withOverride } from './model';
 import { grozzeMovieOverrides } from './overrides';
 import type { Movie } from './types';
@@ -9,15 +9,26 @@ import type { Movie } from './types';
 /**
  * A movie as the site shows it (catalog + CMS edits), for page metadata on
  * the server. Memoized per request: metadata and the page share one fetch.
- * Null when the catalog doesn't list it; edits are skipped if the API fails.
+ * Null only when the movie really doesn't exist (the page answers 404). A
+ * catalog that fails throws instead: Next keeps serving the last good page,
+ * and a movie is never taken for missing because of an outage. CMS edits
+ * are optional: without them the movie shows its source data.
  */
 export const getMovieForSeo = cache(
   async (id: string): Promise<Movie | null> => {
-    const [movies, overrides] = await Promise.all([
-      getCatalogMovies().catch(() => []),
+    if (!/^\d+$/.test(id)) return null;
+    const [movies, comingSoon, overrides] = await Promise.all([
+      getMovies(),
+      getComingSoonMovies(),
       grozzeMovieOverrides.list().catch(() => null),
     ]);
-    const base = movies.find((candidate) => candidate.id === id);
+    const listed =
+      movies.find((candidate) => candidate.id === id) ??
+      comingSoon?.find((candidate) => candidate.id === id);
+    // An empty or partial catalog can't tell that a movie doesn't exist
+    if (!listed && (!movies.length || !comingSoon))
+      throw new Error('Catálogo incompleto: não dá para confirmar o filme.');
+    const base = listed ?? (await getUnlistedMovie(id));
     return base ? withOverride(base, overrides?.movies[id]) : null;
   }
 );

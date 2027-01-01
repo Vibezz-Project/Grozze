@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { CatalogGate } from '@/entities/catalog';
 import { ClientOnly } from '@/shared/ui';
 import { MoviePage } from '@/features/movies';
@@ -36,6 +37,9 @@ export default async function Page({
   params: Promise<{ slug: string; id: string }>;
 }) {
   const { slug, id } = await params;
+  const movie = await getMovieForSeo(id);
+  // Unknown movie, or another studio's (same rule as `MoviePage`)
+  if (!movie || movie.dist !== slug) notFound();
   return (
     <>
       {/* The page in the colors of the movie's poster */}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { CatalogGate } from '@/entities/catalog';
 import { ClientOnly, JsonLd } from '@/shared/ui';
 import { breadcrumbJsonLd } from '@/shared/lib/seo';
@@ -36,17 +37,16 @@ export default async function Page({
 }) {
   const { id } = await params;
   const cinema = await getCinemaForSeo(id);
+  if (!cinema) notFound();
   return (
     <>
-      {cinema && <JsonLd data={cinemaJsonLd(cinema, `/cinema/${id}`)} />}
-      {cinema && (
-        <JsonLd
-          data={breadcrumbJsonLd([
-            ['Cinemas', '/cinemas'],
-            [cinema.name, `/cinema/${id}`],
-          ])}
-        />
-      )}
+      <JsonLd data={cinemaJsonLd(cinema, `/cinema/${id}`)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          ['Cinemas', '/cinemas'],
+          [cinema.name, `/cinema/${id}`],
+        ])}
+      />
       <ClientOnly>
         {/* Sessions load alongside the catalog, not after it */}
         <PrefetchCinemaProgram cinemaId={id} />
