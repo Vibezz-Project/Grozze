@@ -5,6 +5,7 @@ export * from './useRemoveOverrideMutation';
 export * from './useAdminNews';
 export * from './useAdminLookups';
 export * from './useAdminUsers';
+export * from './useAdminLeads';
 export * from './useHomeBannersMutation';
 export * from './useSendLocalContentMutation';
 export * from './useComingSoonHighlightMutation';

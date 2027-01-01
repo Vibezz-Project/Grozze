@@ -19,7 +19,7 @@ const EMPTY_CONTACT_VALUES: ContactValues = {
 /** Copy that differs between the contact form and the newsletter sign-up. */
 const COPY = {
   contact: {
-    leadSource: 'Contato',
+    leadSource: 'contact',
     successToast: 'Mensagem enviada.',
     title: 'Fale com a Grozze',
     subtitle: 'Deixe sua mensagem.',
@@ -27,7 +27,7 @@ const COPY = {
     submitLabel: 'Enviar mensagem',
   },
   newsletter: {
-    leadSource: 'Newsletter',
+    leadSource: 'newsletter',
     successToast: 'Cadastro realizado.',
     title: 'Fique por dentro',
     subtitle: 'Estreias e novidades que você quer acompanhar.',
@@ -52,9 +52,13 @@ export function ContactApp({ newsletter = false }: { newsletter?: boolean }) {
     defaultValues: EMPTY_CONTACT_VALUES,
   });
 
-  const submit = handleSubmit((values) =>
+  const submit = handleSubmit(({ message, ...values }) =>
     captureLead.mutate(
-      { source: copy.leadSource, ...values },
+      {
+        source: copy.leadSource,
+        ...values,
+        ...(!newsletter && { message }),
+      },
       {
         onSuccess: () => {
           reset(EMPTY_CONTACT_VALUES);

@@ -4,8 +4,10 @@ import {
   type GrozzeAdminUserDetail,
   type GrozzeItem,
   type GrozzeLanguage,
+  type GrozzeLead,
   type GrozzePaginated,
   type GrozzeRole,
+  type LeadSource,
 } from '@/shared/api';
 
 /** Option lists the admin manages. The path matches `/api/admin/<lookup>`. */
@@ -34,7 +36,15 @@ export interface AdminUsersListParams {
   search?: string;
 }
 
-/** Admin-only operations: option lists and user management. */
+export interface AdminLeadsListParams {
+  page?: number;
+  /** Up to 500. */
+  pageSize?: number;
+  source?: LeadSource;
+  search?: string;
+}
+
+/** Admin-only operations: option lists, form submissions and user management. */
 export const grozzeAdmin = {
   // Option lists (reading uses the public lists: grozzeApi.*)
   createLookup: (lookup: GrozzeLookup, body: GrozzeLookupInput) =>
@@ -51,6 +61,12 @@ export const grozzeAdmin = {
 
   deleteLookup: (lookup: GrozzeLookup, id: number) =>
     authorized<null>(`/admin/${lookup}/${id}`, { method: 'DELETE' }),
+
+  // Contact and newsletter submissions
+  leads: (params: AdminLeadsListParams = {}) =>
+    authorized<GrozzePaginated<GrozzeLead>>(
+      `/admin/leads${query({ ...params })}`
+    ),
 
   // Users
   users: (params: AdminUsersListParams = {}) =>

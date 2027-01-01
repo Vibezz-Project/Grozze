@@ -12,7 +12,6 @@ import type {
   AuditEntry,
   ConsentState,
   ContentState,
-  Lead,
   LocationState,
   Profile,
 } from '@/shared/lib/types';
@@ -170,15 +169,6 @@ interface AppState extends PersistedState {
     fields?: string[]
   ) => void;
   clearLocalContent: () => void;
-
-  captureLead: (input: {
-    source: string;
-    name: string;
-    email: string;
-    marketingConsent?: boolean;
-    message?: string;
-    scope?: string;
-  }) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -324,11 +314,10 @@ export const useAppStore = create<AppState>()(
           });
           track(signup ? 'sign_up' : 'login', { method: 'email' });
           if (signup) {
-            state.captureLead({
-              source: 'Cadastro',
-              name: user.name,
-              email: user.email,
-              marketingConsent,
+            // No name or e-mail: those stay out of GTM
+            track('generate_lead', {
+              lead_source: 'Cadastro',
+              marketing_consent: marketingConsent,
             });
           }
 
@@ -439,47 +428,6 @@ export const useAppStore = create<AppState>()(
           })),
 
         clearLocalContent: () => set({ localContent: null }),
-
-        /** Upserts a lead; the same e-mail + source updates the existing one. */
-        captureLead: ({
-          source,
-          name,
-          email,
-          marketingConsent = false,
-          message = '',
-          scope,
-        }) => {
-          const leads = get().leads;
-          const key = email.trim().toLowerCase() + '|' + source;
-          const existing = leads.find((lead) => lead.key === key);
-          const item: Lead = {
-            id:
-              existing?.id ||
-              'lead-' +
-                Date.now() +
-                '-' +
-                Math.random().toString(36).slice(2, 7),
-            key,
-            name: String(name),
-            email: String(email).toLowerCase(),
-            source,
-            message,
-            marketingConsent: !!marketingConsent,
-            consentVersion: 1,
-            scope: scope || 'consumer',
-            createdAt: existing?.createdAt || new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          };
-          const nextLeads = existing
-            ? leads.map((lead) => (lead.key === key ? item : lead))
-            : [item, ...leads];
-          set({ leads: nextLeads });
-          // Only where the lead came from: name and e-mail stay out of GTM
-          track('generate_lead', {
-            lead_source: source,
-            marketing_consent: !!marketingConsent,
-          });
-        },
       };
     },
     {
