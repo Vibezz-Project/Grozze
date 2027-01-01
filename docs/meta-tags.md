@@ -158,8 +158,9 @@ Os eventos enviados ao GTM e a configuração do container estão em
 
 ## 7. Antes de publicar (checklist)
 
-1. Definir `NEXT_PUBLIC_SITE_URL` com o domínio definitivo (hoje o padrão é
-   `https://grozze.isabelamribeiro.com.br`). Canonicals, OG e sitemap saem dele.
+1. Conferir o endereço público: o padrão do código é `https://grozze.com`, o
+   domínio oficial. Canonicals, OG e sitemap saem dele. Se o build definir
+   `NEXT_PUBLIC_SITE_URL`, esse valor vence, então ele precisa ser o mesmo.
 2. Verificar o domínio no Google Search Console e no Bing Webmaster Tools e
    colocar os códigos em `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` e
    `NEXT_PUBLIC_BING_SITE_VERIFICATION`; enviar `/sitemap.xml` nos dois.
