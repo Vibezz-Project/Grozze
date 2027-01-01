@@ -84,7 +84,8 @@ export function MoviePreview({
               {/* Where "Saiba mais" goes */}
               <div aria-hidden className="h-6" />
             </div>
-            <div className="flex items-center gap-2.5 min-h-[46px] mt-4.5 max-sm:justify-center">
+            {/* On phones the page's buttons take two lines */}
+            <div className="flex items-start gap-2.5 min-h-[46px] max-sm:min-h-[102px] mt-4.5 max-sm:justify-center">
               {hasSessions(m.id) && (
                 // The page reads this anchor when it takes over
                 <a

@@ -85,6 +85,8 @@ export async function homePreview() {
   return (
     <>
       {lead && <Hero m={lead} />}
+      {/* Where "Começando agora" goes */}
+      <div aria-hidden className="h-[118px] max-sm:h-[124px]" />
       <Section title="Nos cinemas" list={sections.nearby} />
       <Section title="Pré-venda" list={sections.presale} />
       <Section title="Estreias recentes" list={sections.top10} />
