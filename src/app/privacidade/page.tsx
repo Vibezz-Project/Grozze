@@ -15,17 +15,36 @@ export default function Page() {
         <h1 className="text-[46px] max-sm:text-[35px] leading-[1.1] -tracking-[0.045em] mb-5">
           Política de Privacidade
         </h1>
-        <h2 className="text-2xl mt-7 mb-2.5">Dados armazenados</h2>
+        <h2 className="text-2xl mt-7 mb-2.5">Dados da conta</h2>
         <p className="text-[#c0cbc2] text-base leading-[1.75]">
-          Nome, e-mail, favoritos, preferências e formulários enviados são
-          guardados neste navegador. Não há cadastro em servidor nem envio
-          automático a um CRM.
+          Você pode consultar filmes, cinemas e sessões sem criar conta. Se
+          criar uma, guardamos em nossos servidores seu nome, e-mail, avatar,
+          preferências, filmes e cinemas favoritos e a sua escolha sobre receber
+          novidades. A senha é guardada apenas de forma codificada, que não
+          permite lê-la.
+        </p>
+        <p className="text-[#c0cbc2] text-base leading-[1.75]">
+          Para proteger a conta e mostrar onde ela está aberta, registramos
+          também o endereço IP e o navegador usados em cada acesso. Pedidos de
+          redefinição de senha também registram o IP. Usamos seu e-mail para
+          enviar mensagens da conta, como boas-vindas e redefinição de senha.
+        </p>
+        <h2 className="text-2xl mt-7 mb-2.5">Dados neste navegador</h2>
+        <p className="text-[#c0cbc2] text-base leading-[1.75]">
+          A cidade escolhida, as preferências de cookies e uma cópia do nome e
+          do e-mail informados no cadastro ficam guardadas neste navegador. Um
+          cookie necessário mantém você conectado à sua conta.
         </p>
         <h2 className="text-2xl mt-7 mb-2.5">Localização</h2>
         <p className="text-[#c0cbc2] text-base leading-[1.75]">
+          Na primeira visita, para sugerir uma cidade, o site consulta o serviço
+          externo GeoJS, que recebe seu endereço IP e devolve uma localização
+          aproximada. Você pode trocar a cidade quando quiser.
+        </p>
+        <p className="text-[#c0cbc2] text-base leading-[1.75]">
           A localização exata só é solicitada ao selecionar a opção de
-          geolocalização. Ela é usada na sessão para calcular proximidade dos
-          cinemas; não é enviada a um servidor da Grozze nesta versão.
+          geolocalização. Ela é usada no próprio navegador para encontrar os
+          cinemas próximos e não é enviada aos servidores da Grozze.
         </p>
         <h2 className="text-2xl mt-7 mb-2.5">Serviços externos</h2>
         <p className="text-[#c0cbc2] text-base leading-[1.75]">
@@ -58,13 +77,15 @@ export default function Page() {
         <p className="text-[#c0cbc2] text-base leading-[1.75] mb-4">
           Você pode rever a escolha de cookies no painel abaixo a qualquer
           momento; recusar as opcionais desativa a medição do Google. Limpar os
-          dados do site no navegador remove o armazenamento local.
+          dados do site no navegador remove o que está guardado nele, mas não
+          apaga a sua conta. Em Minha Grozze, você pode alterar seu nome e suas
+          preferências e encerrar o acesso em outros aparelhos.
         </p>
         <CookiePreferencesButton />
         <h2 className="text-2xl mt-7 mb-2.5">Contato</h2>
         <p className="text-[#c0cbc2] text-base leading-[1.75]">
-          As mensagens enviadas pelo formulário de contato ficam armazenadas
-          neste navegador.
+          As mensagens do formulário de contato e os cadastros na newsletter
+          ficam armazenados neste navegador.
         </p>
       </article>
     </div>

@@ -21,7 +21,7 @@ const ITEMS: [string, string][] = [
   ],
   [
     'Onde encontro meus favoritos?',
-    'Em Minha Grozze, nas abas Filmes favoritos e Cinemas favoritos. Eles aparecem apenas quando você está identificado.',
+    'Em Minha Grozze, nas abas Filmes favoritos e Cinemas favoritos. Eles ficam salvos na sua conta e aparecem quando você entra nela.',
   ],
   [
     'Como altero minha localização?',
@@ -32,8 +32,8 @@ const ITEMS: [string, string][] = [
     'Sim. O botão Preferências de cookies no rodapé e na sua conta abre o mesmo painel.',
   ],
   [
-    'O que são horários simulados?',
-    'Esta versão usa uma agenda de setembro de 2026. Parte das datas foi replicada para testar a navegação; a confirmação da sessão informa essa condição.',
+    'Os horários das sessões são atualizados?',
+    'Sim. A programação é atualizada com frequência, mas o cinema pode mudar horários e salas. Confirme a sessão e o preço no site de venda antes de comprar.',
   ],
 ];
 
