@@ -144,7 +144,7 @@ export function Footer() {
           ))}
         </div>
         <div className="flex justify-between gap-4 border-t border-line pt-4.5 mt-7 text-faint text-[11px] max-sm:flex-col max-sm:gap-1.5">
-          <span>© 2026 Grozze.</span>
+          <span>© 2027 Grozze.</span>
           <button
             type="button"
             className="text-faint hover:text-lime max-sm:py-3 max-sm:text-left"
