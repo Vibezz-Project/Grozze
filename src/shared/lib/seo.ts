@@ -4,7 +4,7 @@ export const SITE_NAME = 'Grozze';
 
 /** Public address of the site; `NEXT_PUBLIC_SITE_URL` overrides it (staging...). */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://grozze.isabelamribeiro.com.br'
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://grozze.com'
 ).replace(/\/+$/, '');
 
 export const SITE_DESCRIPTION =

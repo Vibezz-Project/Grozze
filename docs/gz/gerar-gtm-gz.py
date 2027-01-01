@@ -28,7 +28,7 @@ variables += [
  {**A, "variableId": str(next(ids)), "name": "gz - GA4 ID producao", "type": "c", "parameter": [T("value","G-PRODXXXXXX")]},
  {**A, "variableId": str(next(ids)), "name": "gz - hosts de producao", "type": "c",
   "notes": "Hosts do site em producao, separados por virgula.",
-  "parameter": [T("value","grozze.com.br,www.grozze.com.br")]},
+  "parameter": [T("value","grozze.com,www.grozze.com")]},
  {**A, "variableId": str(next(ids)), "name": "gz - GA4 ID", "type": "jsm",
   "notes": "Propriedade pelo ambiente do evento e pelo host. Ambiente e host divergentes = none (bloqueia).",
   "parameter": [T("javascript",
