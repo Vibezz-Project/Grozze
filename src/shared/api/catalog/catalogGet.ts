@@ -1,5 +1,6 @@
 import { GROZZE_API_KEY } from '../grozze/config';
 import { CATALOG_API_URL, CATALOG_CACHE_SECONDS } from './config';
+import { IS_PREVIEW, previewCatalogGet } from './preview';
 
 export class CatalogApiError extends Error {
   constructor(
@@ -17,6 +18,14 @@ export class CatalogApiError extends Error {
  * Next caches the response for the same five minutes as the API.
  */
 export async function catalogGet<T>(path: string): Promise<T | null> {
+  if (IS_PREVIEW) {
+    return previewCatalogGet(path).catch(() => {
+      throw new CatalogApiError(
+        'Não foi possível conectar à API de sessões. Verifique sua conexão.',
+        0
+      );
+    }) as Promise<T | null>;
+  }
   let res: Response;
   try {
     res = await fetch(CATALOG_API_URL + path, {

@@ -220,7 +220,9 @@ export function track(
 
 /** Tags of the visits the site sends to ticket sellers (`utm_*`). */
 const OUTBOUND_UTM = {
-  utm_source: 'grozze',
+  utm_source: process.env.NEXT_PUBLIC_SESSIONS_API_URL
+    ? 'grozze-teste'
+    : 'grozze',
   utm_medium: 'referral',
   utm_campaign: 'sessao',
 } as const;

@@ -13,13 +13,15 @@ import {
 } from '@/features/movies';
 import { useAppStore } from '@/shared/store';
 import { FilmLoader, Icon, NotFound, ShareButton, TextLink } from '@/shared/ui';
+import { useRouteId } from '@/shared/lib/useRouteId';
 import { useCinemaProgram } from '../api';
 
 function roomCountLabel(roomCount: number) {
   return `${roomCount} ${roomCount === 1 ? 'sala' : 'salas'}`;
 }
 
-export function CinemaPage({ id }: { id: string }) {
+export function CinemaPage({ id: routeId }: { id: string }) {
+  const id = useRouteId(routeId);
   const cinemaSaved = useAppStore((s) => s.cinemaSaved(id));
   const openDialog = useAppStore((s) => s.openDialog);
   const cinemaInfo = cinema(id);

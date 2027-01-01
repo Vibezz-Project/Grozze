@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useAppStore } from '@/shared/store';
+import { useRouteId } from '@/shared/lib/useRouteId';
 import { movie, movieArt, movieHref } from '@/entities/movie';
 import { NewsSection, useNewsListQuery } from '@/features/news';
 import { NotFound, PromoBanner } from '@/shared/ui';
@@ -13,12 +14,13 @@ import { MovieProgram } from './MovieProgram';
 const SETTLE_MS = 2000;
 
 export function MoviePage({
-  id,
+  id: routeId,
   scope,
 }: {
   id: string;
   scope?: string | null;
 }) {
+  const id = useRouteId(routeId);
   const content = useAppStore((s) => s.content);
   const latestNews = useNewsListQuery(1, 3).data?.items ?? [];
   const film = movie(id, content);

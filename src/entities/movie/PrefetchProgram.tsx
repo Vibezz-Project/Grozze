@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouteId } from '@/shared/lib/useRouteId';
 import { useCinemaProgram } from './useCinemaProgramQuery';
 import { useMovieShowtimesQuery } from './useMovieShowtimesQuery';
 
@@ -9,12 +10,12 @@ import { useMovieShowtimesQuery } from './useMovieShowtimesQuery';
  * nothing; the program reads the same cache when it mounts.
  */
 export function PrefetchMovieShowtimes({ movieId }: { movieId: string }) {
-  useMovieShowtimesQuery(movieId);
+  useMovieShowtimesQuery(useRouteId(movieId));
   return null;
 }
 
 /** Same as `PrefetchMovieShowtimes`, for a cinema's program. */
 export function PrefetchCinemaProgram({ cinemaId }: { cinemaId: string }) {
-  useCinemaProgram(cinemaId);
+  useCinemaProgram(useRouteId(cinemaId));
   return null;
 }

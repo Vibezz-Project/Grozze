@@ -1,7 +1,7 @@
 'use client';
 
 import { ViewTransition } from 'react';
-import { QueryProvider } from '@/shared/api';
+import { IS_PREVIEW, QueryProvider } from '@/shared/api';
 import { ClientOnly } from '@/shared/ui';
 import { Header } from './Header';
 import { Footer } from './Footer';
@@ -15,6 +15,7 @@ import { PageViewTracker } from './PageViewTracker';
 import { InteractionTracker } from './InteractionTracker';
 import { GzTracker } from './GzTracker';
 import { AutoLocation } from './AutoLocation';
+import { PreviewBadge } from './PreviewBadge';
 import { Toast } from './Toast';
 
 /**
@@ -50,9 +51,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Footer />
         <BottomNav />
         <div id="movie-sticky" />
-        <CookieBanner />
+        {/* Nothing is measured in the test copy: no consent to ask for */}
+        {!IS_PREVIEW && <CookieBanner />}
         <DialogRoot />
         <Toast />
+        {IS_PREVIEW && <PreviewBadge />}
       </ClientOnly>
     </QueryProvider>
   );

@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { IS_PREVIEW } from '@/shared/api';
+import { ANY_ID } from '@/shared/lib/anyId';
 import { CatalogGate } from '@/entities/catalog';
 import { ClientOnly, JsonLd } from '@/shared/ui';
 import { breadcrumbJsonLd } from '@/shared/lib/seo';
@@ -17,7 +19,7 @@ import {
 export const revalidate = 300;
 
 export function generateStaticParams() {
-  return [];
+  return IS_PREVIEW ? [{ id: ANY_ID }] : [];
 }
 
 export async function generateMetadata({

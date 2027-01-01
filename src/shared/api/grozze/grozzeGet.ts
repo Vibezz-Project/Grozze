@@ -1,4 +1,5 @@
 import { GROZZE_API_KEY, GROZZE_API_URL } from './config';
+import { IS_PREVIEW, previewHighlights } from '../catalog/preview';
 import type { GrozzeErrorBody } from './grozzeTypes';
 
 export class GrozzeApiError extends Error {
@@ -62,6 +63,15 @@ export async function grozzeRequest<T>(
   path: string,
   { method = 'GET', body, accessToken }: GrozzeRequestOptions = {}
 ): Promise<T> {
+  // The test copy never talks to the real account/CMS API
+  if (IS_PREVIEW) {
+    if (path === '/home-carousel')
+      return { movieIds: await previewHighlights() } as T;
+    throw new GrozzeApiError(
+      'Nesta cópia de teste, conta, favoritos e edições do site não funcionam.',
+      0
+    );
+  }
   // Only the browser: on the server one failure would hide the API for
   // every visitor's render
   const inBrowser = typeof window !== 'undefined';

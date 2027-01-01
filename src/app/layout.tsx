@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { preconnect } from 'react-dom';
 import { GTM_ID, gtmBootstrapScript } from '@/shared/lib/analytics';
-import { GROZZE_API_URL } from '@/shared/api';
+import { GROZZE_API_URL, IS_PREVIEW } from '@/shared/api';
 import './globals.css';
 import { AppShell } from '@/features/shell';
 import {
@@ -36,17 +36,19 @@ export const metadata: Metadata = {
   referrer: 'strict-origin-when-cross-origin',
   // Public pages may show large image previews and full snippets in search
   // (pages with `noindex` override this, see `pageMetadata`)
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-      'max-video-preview': -1,
-    },
-  },
+  robots: IS_PREVIEW
+    ? { index: false, follow: false }
+    : {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          'max-image-preview': 'large',
+          'max-snippet': -1,
+          'max-video-preview': -1,
+        },
+      },
   openGraph: {
     siteName: SITE_NAME,
     locale: 'pt_BR',
@@ -97,26 +99,32 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   // Every page reads the catalog from the API: open that connection while the
   // HTML is still arriving (with credentials, as the API requests are made)
-  preconnect(new URL(GROZZE_API_URL).origin, {
-    crossOrigin: 'use-credentials',
-  });
+  if (!IS_PREVIEW)
+    preconnect(new URL(GROZZE_API_URL).origin, {
+      crossOrigin: 'use-credentials',
+    });
   return (
     <html lang="pt-BR">
       <body className="bg-bg text-app-text">
         {/* Google Tag Manager under Consent Mode: measurement stays denied
             until the visitor accepts the optional cookies (see analytics.ts) */}
-        <Script id="gtm" strategy="afterInteractive">
-          {gtmBootstrapScript()}
-        </Script>
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-            height="0"
-            width="0"
-            style={{ display: 'none', visibility: 'hidden' }}
-            title="Google Tag Manager"
-          />
-        </noscript>
+        {/* The test copy is never measured: it would mix with the real site */}
+        {!IS_PREVIEW && (
+          <>
+            <Script id="gtm" strategy="afterInteractive">
+              {gtmBootstrapScript()}
+            </Script>
+            <noscript>
+              <iframe
+                src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+                height="0"
+                width="0"
+                style={{ display: 'none', visibility: 'hidden' }}
+                title="Google Tag Manager"
+              />
+            </noscript>
+          </>
+        )}
         <AppShell>{children}</AppShell>
       </body>
     </html>

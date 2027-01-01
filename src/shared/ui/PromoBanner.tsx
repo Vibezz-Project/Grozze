@@ -1,3 +1,6 @@
+/** Folder the site is served from; empty except in the test copy. */
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
 /** A partner campaign piece, as `StudioPromo` in entities/distributor. */
 export interface PromoBannerItem {
   id: string;
@@ -32,13 +35,13 @@ export function PromoBanner({
       {!compact && (
         <source
           media="(max-width: 639px)"
-          srcSet={promo.mobile.src}
+          srcSet={BASE_PATH + promo.mobile.src}
           width={promo.mobile.width}
           height={promo.mobile.height}
         />
       )}
       <img
-        src={promo.desktop.src}
+        src={BASE_PATH + promo.desktop.src}
         width={promo.desktop.width}
         height={promo.desktop.height}
         alt={promo.alt}

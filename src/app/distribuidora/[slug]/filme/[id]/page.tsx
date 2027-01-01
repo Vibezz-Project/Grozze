@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import { IS_PREVIEW } from '@/shared/api';
+import { ANY_ID } from '@/shared/lib/anyId';
+import { DISTRIBUTORS } from '@/entities/distributor';
 import { CatalogGate } from '@/entities/catalog';
 import { ClientOnly } from '@/shared/ui';
 import { MoviePage } from '@/features/movies';
@@ -16,7 +19,9 @@ import {
 export const revalidate = 300;
 
 export function generateStaticParams() {
-  return [];
+  return IS_PREVIEW
+    ? [...DISTRIBUTORS.map((d) => d.slug)].map((slug) => ({ slug, id: ANY_ID }))
+    : [];
 }
 
 // Same movie as /filme/{id}: the metadata points there (canonical), so the
