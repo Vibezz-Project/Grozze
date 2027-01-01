@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/shared/lib/seo';
 import { Suspense } from 'react';
-import { CatalogGate } from '@/entities/catalog';
-import { ClientOnly } from '@/shared/ui';
+import { CatalogPage } from '@/entities/catalog';
 import { CatalogApp } from '@/features/movies';
+import { moviesPreview } from '@/features/prerender';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Filmes em cartaz',
@@ -17,14 +17,15 @@ export const metadata: Metadata = pageMetadata({
     'Veja os filmes em cartaz e em pré-venda, filtre por gênero e encontre os horários das sessões nos cinemas perto de você.',
 });
 
-export default function Page() {
+/** Rebuilt at most every 5 minutes (the catalog API's own cache). */
+export const revalidate = 300;
+
+export default async function Page() {
   return (
-    <ClientOnly>
-      <CatalogGate>
-        <Suspense>
-          <CatalogApp />
-        </Suspense>
-      </CatalogGate>
-    </ClientOnly>
+    <CatalogPage preview={await moviesPreview()}>
+      <Suspense>
+        <CatalogApp />
+      </Suspense>
+    </CatalogPage>
   );
 }

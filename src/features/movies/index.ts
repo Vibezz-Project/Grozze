@@ -13,3 +13,4 @@ export * from './components/Rail';
 export * from './components/SessionTimes';
 export * from './dialogs/SessionDialog';
 export * from './dialogs/TrailerDialog';
+export { movieList, openShowtimes } from './lib';

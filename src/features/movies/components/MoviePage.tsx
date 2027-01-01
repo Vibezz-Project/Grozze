@@ -1,8 +1,14 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useAppStore } from '@/shared/store';
-import { movie, movieArt, movieHref } from '@/entities/movie';
+import {
+  movie,
+  movieArt,
+  movieHref,
+  registerMovies,
+  type Movie,
+} from '@/entities/movie';
 import { NewsSection, useNewsListQuery } from '@/features/news';
 import { NotFound, PromoBanner } from '@/shared/ui';
 import { studioPromos } from '@/entities/distributor';
@@ -15,10 +21,18 @@ const SETTLE_MS = 2000;
 export function MoviePage({
   id,
   scope,
+  known,
 }: {
   id: string;
   scope?: string | null;
+  /** The movie as the server found it, for ones off the catalog lists. */
+  known?: Movie;
 }) {
+  // A festival screening isn't in the catalog the page waited for: add it
+  // before looking it up, or an address that exists would show "not found"
+  useState(() => {
+    if (known && !movie(id)) registerMovies([known]);
+  });
   const content = useAppStore((s) => s.content);
   const latestNews = useNewsListQuery(1, 3).data?.items ?? [];
   const film = movie(id, content);

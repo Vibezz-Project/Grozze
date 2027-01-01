@@ -349,6 +349,16 @@ export async function getMovieShowtimes(
   return res ? toShowtimes(res) : { rows: [], cinemas: [] };
 }
 
+/**
+ * A movie off the catalog lists that still has sessions (festival
+ * screenings, seen in a cinema's program). `null` when there's none.
+ */
+export async function getUnlistedMovie(id: string): Promise<Movie | null> {
+  if (!/^\d+$/.test(id)) return null;
+  const res = await catalogGet<ApiShowtimesResponse>(`/movies/showtimes/${id}`);
+  return res?.movie && res.showtimes?.length ? toMovie(res.movie) : null;
+}
+
 /** A session about to start, for "Começando agora". */
 export interface StartingSession {
   /** Same id as the session dialog takes ("movie|cinema|date|room|time"). */

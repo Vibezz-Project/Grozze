@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
-import { CatalogGate } from '@/entities/catalog';
+import { notFound } from 'next/navigation';
+import { CatalogPage } from '@/entities/catalog';
 import { ClientOnly } from '@/shared/ui';
 import { MoviePage } from '@/features/movies';
+import { MoviePreview } from '@/features/prerender';
 import { FilmThemeStyle } from './FilmThemeStyle';
 import {
   getMovieForSeo,
@@ -36,16 +38,19 @@ export default async function Page({
   params: Promise<{ slug: string; id: string }>;
 }) {
   const { slug, id } = await params;
+  const movie = await getMovieForSeo(id);
+  // Unknown movie, or another studio's (same rule as `MoviePage`)
+  if (!movie || movie.dist !== slug) notFound();
   return (
     <>
       {/* The page in the colors of the movie's poster */}
       <FilmThemeStyle slug={slug} id={id} />
       <ClientOnly>
         <PrefetchMovieShowtimes movieId={id} />
-        <CatalogGate>
-          <MoviePage id={id} scope={slug} />
-        </CatalogGate>
       </ClientOnly>
+      <CatalogPage preview={<MoviePreview m={movie} scope={slug} />}>
+        <MoviePage id={id} scope={slug} />
+      </CatalogPage>
     </>
   );
 }

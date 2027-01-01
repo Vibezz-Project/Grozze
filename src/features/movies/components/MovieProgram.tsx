@@ -19,6 +19,7 @@ import {
   filterGroupOptions,
   filterRows,
   movieDates,
+  openShowtimes,
   type SessionFilterState,
 } from '../lib';
 import { useAppStore, useIsSaved } from '@/shared/store';
@@ -29,7 +30,7 @@ import {
 } from '@/entities/movie';
 import { FilmLoader, HeartButton, Icon, TextLink } from '@/shared/ui';
 import { Rail } from './Rail';
-import { DateButton, openShowtimes, RoomBlocks } from './SessionTimes';
+import { DateButton, RoomBlocks } from './SessionTimes';
 
 type FilterChangeHandler = (
   key: keyof SessionFilterState,

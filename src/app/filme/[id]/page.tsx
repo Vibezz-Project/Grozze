@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
-import { CatalogGate } from '@/entities/catalog';
+import { notFound } from 'next/navigation';
+import { CatalogPage } from '@/entities/catalog';
 import { ClientOnly, JsonLd } from '@/shared/ui';
 import { breadcrumbJsonLd } from '@/shared/lib/seo';
 import { MoviePage } from '@/features/movies';
+import { MoviePreview } from '@/features/prerender';
 import {
   getMovieForSeo,
   movieJsonLd,
@@ -36,24 +38,23 @@ export default async function Page({
 }) {
   const { id } = await params;
   const movie = await getMovieForSeo(id);
+  if (!movie) notFound();
   return (
     <>
-      {movie && <JsonLd data={movieJsonLd(movie, `/filme/${id}`)} />}
-      {movie && (
-        <JsonLd
-          data={breadcrumbJsonLd([
-            ['Filmes', '/filmes'],
-            [movie.t, `/filme/${id}`],
-          ])}
-        />
-      )}
+      <JsonLd data={movieJsonLd(movie, `/filme/${id}`)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          ['Filmes', '/filmes'],
+          [movie.t, `/filme/${id}`],
+        ])}
+      />
       <ClientOnly>
         {/* Sessions load alongside the catalog, not after it */}
         <PrefetchMovieShowtimes movieId={id} />
-        <CatalogGate>
-          <MoviePage id={id} />
-        </CatalogGate>
       </ClientOnly>
+      <CatalogPage preview={<MoviePreview m={movie} />}>
+        <MoviePage id={id} known={movie} />
+      </CatalogPage>
     </>
   );
 }

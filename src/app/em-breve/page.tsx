@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/shared/lib/seo';
-import { CatalogGate } from '@/entities/catalog';
-import { ClientOnly } from '@/shared/ui';
+import { CatalogPage } from '@/entities/catalog';
 import { ComingSoonApp } from '@/features/movies';
+import { comingSoonPreview } from '@/features/prerender';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Em breve nos cinemas',
@@ -16,12 +16,13 @@ export const metadata: Metadata = pageMetadata({
     'Próximas estreias nos cinemas: datas de lançamento, trailers e pré-vendas dos filmes que estão chegando.',
 });
 
-export default function Page() {
+/** Rebuilt at most every 5 minutes (the catalog API's own cache). */
+export const revalidate = 300;
+
+export default async function Page() {
   return (
-    <ClientOnly>
-      <CatalogGate>
-        <ComingSoonApp />
-      </CatalogGate>
-    </ClientOnly>
+    <CatalogPage preview={await comingSoonPreview()}>
+      <ComingSoonApp />
+    </CatalogPage>
   );
 }
